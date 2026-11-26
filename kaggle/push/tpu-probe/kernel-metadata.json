@@ -1,0 +1,14 @@
+{
+ "id": "zeeshan6009/tpu-probe",
+ "title": "tpu-probe",
+ "code_file": "probe.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_tpu": true,
+ "enable_internet": true,
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "competition_sources": []
+}

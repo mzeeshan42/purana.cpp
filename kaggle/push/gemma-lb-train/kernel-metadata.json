@@ -1,0 +1,13 @@
+{
+  "id": "zeeshan6009/gemma-lb-train",
+  "title": "gemma-lb-train",
+  "code_file": "gemma_lb_train.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": []
+}

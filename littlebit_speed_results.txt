@@ -1,0 +1,26 @@
+﻿CPU threads used by PyTorch: 6
+Llama-2-7B-shaped linear layers, random weights. Times are for ALL 32 layers (one block timed x32).
+
+packed vs float LittleBit max diff: 3.81e-06
+
+Dense FP32                         weights     24704 MB | 1 token:   1191.9 ms =    0.8 tok/s | 64-token prompt:     5.4 tok/s
+LittleBit 1.0  BPW float (r~1475)  weights       772 MB | 1 token:   1288.0 ms =    0.8 tok/s | 64-token prompt:     6.0 tok/s
+LittleBit 1.0  BPW packed          weights       772 MB | 1 token:  22809.4 ms =    0.0 tok/s | 64-token prompt:     1.9 tok/s
+LittleBit 0.55 BPW float (r~804)   weights       425 MB | 1 token:   1008.2 ms =    1.0 tok/s | 64-token prompt:     9.4 tok/s
+LittleBit 0.55 BPW packed          weights       425 MB | 1 token:  12169.0 ms =    0.1 tok/s | 64-token prompt:     3.6 tok/s
+LittleBit 0.3  BPW float (r~431)   weights       231 MB | 1 token:    624.7 ms =    1.6 tok/s | 64-token prompt:    18.7 tok/s
+LittleBit 0.3  BPW packed          weights       231 MB | 1 token:   6004.7 ms =    0.2 tok/s | 64-token prompt:     6.7 tok/s
+LittleBit 0.1  BPW float (r~133)   weights        77 MB | 1 token:    272.1 ms =    3.7 tok/s | 64-token prompt:    39.4 tok/s
+LittleBit 0.1  BPW packed          weights        77 MB | 1 token:   1823.0 ms =    0.5 tok/s | 64-token prompt:    19.7 tok/s
+
+vs Dense FP32 (1-token speed / memory):
+  LittleBit 1.0  BPW float (r~1475)    0.9x faster    32.0x smaller
+  LittleBit 1.0  BPW packed            0.1x faster    32.0x smaller
+  LittleBit 0.55 BPW float (r~804)     1.2x faster    58.2x smaller
+  LittleBit 0.55 BPW packed            0.1x faster    58.2x smaller
+  LittleBit 0.3  BPW float (r~431)     1.9x faster   106.8x smaller
+  LittleBit 0.3  BPW packed            0.2x faster   106.8x smaller
+  LittleBit 0.1  BPW float (r~133)     4.4x faster   320.4x smaller
+  LittleBit 0.1  BPW packed            0.7x faster   320.4x smaller
+
+(Dense FP16 would be 12352 MB, the usual baseline the paper compares against.)

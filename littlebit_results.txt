@@ -1,0 +1,37 @@
+﻿python : Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate 
+limits and faster downloads.
+At line:11 char:1
++ python -u littlebit_demo.py 2>&1 | Tee-Object -FilePath littlebit_res ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: You ar...ster downloads.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+`torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 2715.29it/s]
+
+EleutherAI/pythia-14m on CPU, eval = WikiText-2 test, 12288 tokens
+Compressing the 24 linear layers inside the transformer blocks (embeddings/LM head stay FP32, as in most quantization papers).
+
+method                                   BPW        rank  act. rel err  perplexity
+FP32 original                             32           -             0      148.89
+naive 1-bit (sign(W) x row scale)        1.0           -         0.527   111303.09
+--- budget 2.0 bits/weight  (e.g. 384x128 qkv: LittleBit rank 77x2 paths, fp16 low-rank rank 12; LittleBit real BPW 1.988)
+  fp16 low-rank SVD (same bits)          2.0        fp16         0.618  2279238.61
+    (LittleBit real BPW over all layers after rank>=1 rounding: 1.99)
+  LittleBit, Dual-SVID init only         2.0      binary         0.635   110143.31
+  LittleBit + 200-step per-layer tune    2.0      binary         0.296    10959.98
+--- budget 1.0 bits/weight  (e.g. 384x128 qkv: LittleBit rank 31x2 paths, fp16 low-rank rank 6; LittleBit real BPW 0.999)
+  fp16 low-rank SVD (same bits)          1.0        fp16         0.682  35719524.89
+    (LittleBit real BPW over all layers after rank>=1 rounding: 1.00)
+  LittleBit, Dual-SVID init only         1.0      binary         0.697   253441.81
+  LittleBit + 200-step per-layer tune    1.0      binary         0.408     9950.10
+--- budget 0.7 bits/weight  (e.g. 384x128 qkv: LittleBit rank 17x2 paths, fp16 low-rank rank 4; LittleBit real BPW 0.699)
+  fp16 low-rank SVD (same bits)          0.7        fp16         0.716  9839455.27
+    (LittleBit real BPW over all layers after rank>=1 rounding: 0.69)
+  LittleBit, Dual-SVID init only         0.7      binary         0.733   570735.29
+  LittleBit + 200-step per-layer tune    0.7      binary         0.487    27786.25
+
+Those 24 matrices: 4 MB in FP32 -> 2.0 BPW ~ 0.3 MB, 1.0 BPW ~ 0.1 MB, 0.7 BPW ~ 0.1 MB
+done in 88s

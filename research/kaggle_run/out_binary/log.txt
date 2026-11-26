@@ -1,0 +1,55 @@
+=== binary | obs 218 raw numbers | actions: 31 weight x 121 memory | device cuda:0
+baseline random changes                : solved   0.0% | final acc  50.0% | steps to solve 7.0 | helpful-change base rate 39.3%
+baseline oracle hill-climber (cheats)  : solved  37.7% | final acc  93.7% | steps to solve 17.321243286132812 | helpful-change base rate 2.8%
+it     1 | train solve   0.1% | held-out greedy: solved   0.0% acc  51.0% steps None | sampled: solved   0.0% | 3.14s/it ETA 104 min
+it    50 | train solve   0.2% | held-out greedy: solved   0.0% acc  61.3% steps None | sampled: solved   0.5% | 2.00s/it ETA 65 min
+it   100 | train solve   0.7% | held-out greedy: solved   0.0% acc  62.9% steps None | sampled: solved   1.0% | 2.06s/it ETA 65 min
+it   150 | train solve   0.6% | held-out greedy: solved   0.0% acc  63.3% steps 5.0 | sampled: solved   1.5% | 2.09s/it ETA 64 min
+it   200 | train solve   1.6% | held-out greedy: solved   0.0% acc  63.7% steps None | sampled: solved   1.4% | 2.10s/it ETA 63 min
+      behaviour: 60.8 changes/episode | helped 40% hurt 38% neutral 21% (random change helps 30%) | undo within 4 steps 94% | hidden-layer share 56% | memory writes/step 0.04 | P(change | memory value) [0.032, 0.033, 0.023, 0.028]
+it   250 | train solve   2.6% | held-out greedy: solved   0.0% acc  64.3% steps None | sampled: solved   2.4% | 2.10s/it ETA 61 min
+it   300 | train solve   4.0% | held-out greedy: solved   0.2% acc  66.5% steps 6.200000286102295 | sampled: solved   3.6% | 2.10s/it ETA 60 min
+it   350 | train solve   5.8% | held-out greedy: solved   0.5% acc  68.9% steps 9.0 | sampled: solved   5.6% | 2.11s/it ETA 58 min
+it   400 | train solve   9.4% | held-out greedy: solved   0.5% acc  69.3% steps 7.545454978942871 | sampled: solved   7.7% | 2.11s/it ETA 56 min
+      behaviour: 60.7 changes/episode | helped 40% hurt 38% neutral 22% (random change helps 26%) | undo within 4 steps 90% | hidden-layer share 64% | memory writes/step 0.01 | P(change | memory value) [0.032, 0.026, 0.025, 0.0]
+it   450 | train solve   9.7% | held-out greedy: solved   1.3% acc  70.6% steps 9.777777671813965 | sampled: solved   9.8% | 2.11s/it ETA 54 min
+it   500 | train solve  14.6% | held-out greedy: solved   1.6% acc  71.5% steps 10.878787994384766 | sampled: solved  13.9% | 2.11s/it ETA 53 min
+it   550 | train solve  17.0% | held-out greedy: solved   2.1% acc  72.1% steps 9.785714149475098 | sampled: solved  16.8% | 2.11s/it ETA 51 min
+it   600 | train solve  20.6% | held-out greedy: solved   1.7% acc  72.9% steps 9.571428298950195 | sampled: solved  20.2% | 2.11s/it ETA 49 min
+      behaviour: 60.9 changes/episode | helped 40% hurt 37% neutral 23% (random change helps 24%) | undo within 4 steps 87% | hidden-layer share 65% | memory writes/step 0.00 | P(change | memory value) [0.032, 0.0, 0.0, 0.0]
+it   650 | train solve  23.0% | held-out greedy: solved   2.2% acc  73.1% steps 10.934782981872559 | sampled: solved  21.9% | 2.11s/it ETA 48 min
+it   700 | train solve  24.0% | held-out greedy: solved   2.7% acc  73.5% steps 10.745453834533691 | sampled: solved  23.8% | 2.12s/it ETA 46 min
+it   750 | train solve  25.2% | held-out greedy: solved   2.7% acc  74.3% steps 10.727272033691406 | sampled: solved  24.1% | 2.12s/it ETA 44 min
+it   800 | train solve  26.7% | held-out greedy: solved   2.3% acc  73.6% steps 10.375 | sampled: solved  27.2% | 2.12s/it ETA 42 min
+      behaviour: 61.0 changes/episode | helped 40% hurt 37% neutral 23% (random change helps 24%) | undo within 4 steps 86% | hidden-layer share 67% | memory writes/step 0.00 | P(change | memory value) [0.032, 0.0, 0.0, 0.0]
+it   850 | train solve  27.6% | held-out greedy: solved   3.3% acc  74.2% steps 10.720588684082031 | sampled: solved  26.7% | 2.12s/it ETA 41 min
+it   900 | train solve  26.4% | held-out greedy: solved   4.2% acc  74.6% steps 11.918604850769043 | sampled: solved  27.1% | 2.12s/it ETA 39 min
+it   950 | train solve  28.3% | held-out greedy: solved   3.5% acc  74.8% steps 10.760562896728516 | sampled: solved  26.5% | 2.12s/it ETA 37 min
+it  1000 | train solve  27.9% | held-out greedy: solved   3.3% acc  74.2% steps 10.985294342041016 | sampled: solved  27.0% | 2.12s/it ETA 35 min
+      behaviour: 60.1 changes/episode | helped 40% hurt 37% neutral 23% (random change helps 24%) | undo within 4 steps 86% | hidden-layer share 69% | memory writes/step 0.00 | P(change | memory value) [0.032, 0.0, 0.0, 0.0]
+it  1050 | train solve  29.9% | held-out greedy: solved   3.4% acc  74.0% steps 11.318840980529785 | sampled: solved  27.5% | 2.12s/it ETA 34 min
+it  1100 | train solve  29.1% | held-out greedy: solved   4.2% acc  74.8% steps 11.964706420898438 | sampled: solved  27.6% | 2.12s/it ETA 32 min
+it  1150 | train solve  29.3% | held-out greedy: solved   4.2% acc  75.1% steps 11.164706230163574 | sampled: solved  27.4% | 2.12s/it ETA 30 min
+it  1200 | train solve  29.4% | held-out greedy: solved   4.4% acc  75.0% steps 10.923077583312988 | sampled: solved  29.6% | 2.12s/it ETA 28 min
+      behaviour: 60.8 changes/episode | helped 40% hurt 37% neutral 23% (random change helps 23%) | undo within 4 steps 86% | hidden-layer share 70% | memory writes/step 0.00 | P(change | memory value) [0.033, 0.0, 0.438, 0.0]
+it  1250 | train solve  31.0% | held-out greedy: solved   4.7% acc  75.2% steps 10.90721607208252 | sampled: solved  30.2% | 2.12s/it ETA 26 min
+it  1300 | train solve  29.9% | held-out greedy: solved   3.9% acc  75.1% steps 11.025317192077637 | sampled: solved  31.1% | 2.12s/it ETA 25 min
+it  1350 | train solve  30.3% | held-out greedy: solved   4.6% acc  75.4% steps 10.642106056213379 | sampled: solved  30.0% | 2.12s/it ETA 23 min
+it  1400 | train solve  31.6% | held-out greedy: solved   3.6% acc  75.7% steps 10.378378868103027 | sampled: solved  29.7% | 2.12s/it ETA 21 min
+      behaviour: 61.2 changes/episode | helped 40% hurt 36% neutral 24% (random change helps 23%) | undo within 4 steps 85% | hidden-layer share 73% | memory writes/step 0.00 | P(change | memory value) [0.033, 0.292, 0.0, 0.0]
+it  1450 | train solve  32.1% | held-out greedy: solved   4.7% acc  76.3% steps 11.268040657043457 | sampled: solved  31.2% | 2.12s/it ETA 19 min
+it  1500 | train solve  32.3% | held-out greedy: solved   5.0% acc  76.5% steps 10.893203735351562 | sampled: solved  29.5% | 2.12s/it ETA 18 min
+it  1550 | train solve  30.7% | held-out greedy: solved   4.5% acc  76.3% steps 10.44565200805664 | sampled: solved  30.5% | 2.12s/it ETA 16 min
+it  1600 | train solve  31.3% | held-out greedy: solved   4.6% acc  76.1% steps 11.12631607055664 | sampled: solved  31.2% | 2.12s/it ETA 14 min
+      behaviour: 60.7 changes/episode | helped 40% hurt 36% neutral 24% (random change helps 22%) | undo within 4 steps 85% | hidden-layer share 69% | memory writes/step 0.00 | P(change | memory value) [0.033, 0.01, 0.0, 0.0]
+it  1650 | train solve  30.7% | held-out greedy: solved   5.7% acc  76.4% steps 10.887930870056152 | sampled: solved  30.3% | 2.12s/it ETA 12 min
+it  1700 | train solve  30.4% | held-out greedy: solved   4.9% acc  77.1% steps 11.09000015258789 | sampled: solved  30.8% | 2.12s/it ETA 11 min
+it  1750 | train solve  31.1% | held-out greedy: solved   5.4% acc  76.7% steps 11.818181037902832 | sampled: solved  29.5% | 2.12s/it ETA 9 min
+it  1800 | train solve  31.4% | held-out greedy: solved   5.3% acc  76.9% steps 11.027777671813965 | sampled: solved  30.9% | 2.12s/it ETA 7 min
+      behaviour: 61.1 changes/episode | helped 40% hurt 36% neutral 24% (random change helps 22%) | undo within 4 steps 84% | hidden-layer share 70% | memory writes/step 0.00 | P(change | memory value) [0.033, 0.0, 0.0, 0.0]
+it  1850 | train solve  31.0% | held-out greedy: solved   5.2% acc  77.0% steps 11.707547187805176 | sampled: solved  32.1% | 2.12s/it ETA 5 min
+it  1900 | train solve  31.9% | held-out greedy: solved   4.6% acc  77.4% steps 11.159574508666992 | sampled: solved  31.0% | 2.12s/it ETA 4 min
+it  1950 | train solve  32.1% | held-out greedy: solved   5.9% acc  77.3% steps 11.725000381469727 | sampled: solved  32.1% | 2.12s/it ETA 2 min
+it  2000 | train solve  32.7% | held-out greedy: solved   5.5% acc  77.1% steps 11.238938331604004 | sampled: solved  32.3% | 2.12s/it ETA 0 min
+      behaviour: 61.0 changes/episode | helped 40% hurt 36% neutral 24% (random change helps 22%) | undo within 4 steps 84% | hidden-layer share 70% | memory writes/step 0.00 | P(change | memory value) [0.033, 0.007, 0.0, 0.0]
+done

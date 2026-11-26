@@ -1,0 +1,31 @@
+﻿
+train tokens: 2,431,932 (WikiText-2 train) | eval tokens: 20,480 (WikiText-2 test)
+original FP32 Pythia-14M perplexity: 148.24
+=== 2.0 BPW (real 1.99 BPW on the linear layers) ===
+  after conversion only:       perplexity    114886.94
+  step   100/500  KL loss 2.642  perplexity     740.77  (130s)
+  step   200/500  KL loss 1.612  perplexity     554.11  (242s)
+  step   300/500  KL loss 1.339  perplexity     508.89  (354s)
+  step   400/500  KL loss 1.196  perplexity     429.41  (461s)
+  step   500/500  KL loss 1.109  perplexity     408.30  (575s)
+=== 1.0 BPW (real 1.00 BPW on the linear layers) ===
+  after conversion only:       perplexity    277732.35
+  step   100/500  KL loss 2.936  perplexity     910.99  (124s)
+  step   200/500  KL loss 1.858  perplexity     737.62  (226s)
+  step   300/500  KL loss 1.531  perplexity     581.84  (334s)
+  step   400/500  KL loss 1.384  perplexity     536.54  (442s)
+  step   500/500  KL loss 1.322  perplexity     504.43  (550s)
+=== 0.7 BPW (real 0.69 BPW on the linear layers) ===
+  after conversion only:       perplexity    629912.58
+  step   100/500  KL loss 3.112  perplexity    1055.10  (113s)
+  step   200/500  KL loss 1.971  perplexity     782.71  (228s)
+  step   300/500  KL loss 1.673  perplexity     724.39  (340s)
+  step   400/500  KL loss 1.540  perplexity     647.77  (452s)
+  step   500/500  KL loss 1.516  perplexity     635.38  (562s)
+summary (original FP32 = 148.24, 500 training steps of 8x128 tokens each):
+    BPW  real  converted only  after retrain
+   2.00  1.99        114886.9          408.3
+   1.00  1.00        277732.3          504.4
+   0.70  0.69        629912.6          635.4
+
+

@@ -1,0 +1,55 @@
+﻿
+[A_old_recipe] bpw 1.0 (real 0.995) sign=ste lam=0.0 residual=1 lr=0.001 warmup=0.1 | FP32 ppl 148.24 | init ppl 
+277732.3 | latents with |x|<0.03: 56.4%
+  [A_old_recipe] step  100  KL 1.962  MSE 0.0000  ppl   909.74  (105s)
+  [A_old_recipe] step  200  KL 1.534  MSE 0.0000  ppl   673.04  (212s)
+  [A_old_recipe] step  300  KL 1.424  MSE 0.0000  ppl   619.83  (319s)
+  [A_old_recipe] step  400  KL 1.283  MSE 0.0000  ppl   551.47  (418s)
+  [A_old_recipe] step  500  KL 1.285  MSE 0.0000  ppl   512.99  (524s)
+[A_old_recipe] FINAL ppl 512.99  (init 277732.3, FP32 148.24)
+
+
+
+[B_paper_lr2.4e-4] bpw 1.0 (real 0.995) sign=smooth lam=10.0 residual=1 lr=0.00024 warmup=0.02 | FP32 ppl 148.24 | 
+init ppl 277732.3 | latents with |x|<0.03: 56.4%
+  [B_paper_lr2.4e-4] step  100  KL 2.743  MSE 7.0863  ppl  2266.25  (119s)
+  [B_paper_lr2.4e-4] step  200  KL 2.175  MSE 6.5860  ppl  1436.86  (228s)
+  [B_paper_lr2.4e-4] step  300  KL 2.035  MSE 5.9941  ppl  1267.76  (336s)
+  [B_paper_lr2.4e-4] step  400  KL 1.863  MSE 5.4345  ppl  1203.48  (443s)
+  [B_paper_lr2.4e-4] step  500  KL 1.936  MSE 5.9950  ppl  1121.01  (556s)
+[B_paper_lr2.4e-4] FINAL ppl 1121.01  (init 277732.3, FP32 148.24)
+
+
+
+[C_paper_lr1e-3] bpw 1.0 (real 0.995) sign=smooth lam=10.0 residual=1 lr=0.001 warmup=0.02 | FP32 ppl 148.24 | init 
+ppl 277732.3 | latents with |x|<0.03: 56.4%
+  [C_paper_lr1e-3] step  100  KL 2.323  MSE 6.3958  ppl  1414.05  (119s)
+  [C_paper_lr1e-3] step  200  KL 1.843  MSE 5.9536  ppl  1071.39  (238s)
+  [C_paper_lr1e-3] step  300  KL 1.715  MSE 5.2614  ppl   926.78  (337s)
+  [C_paper_lr1e-3] step  400  KL 1.597  MSE 4.8160  ppl   845.54  (446s)
+  [C_paper_lr1e-3] step  500  KL 1.618  MSE 5.2991  ppl   823.89  (553s)
+[C_paper_lr1e-3] FINAL ppl 823.89  (init 277732.3, FP32 148.24)
+
+
+
+[D_paper_STE] bpw 1.0 (real 0.995) sign=ste lam=10.0 residual=1 lr=0.001 warmup=0.02 | FP32 ppl 148.24 | init ppl 
+277732.3 | latents with |x|<0.03: 56.4%
+  [D_paper_STE] step  100  KL 2.410  MSE 6.4431  ppl  1477.81  (121s)
+  [D_paper_STE] step  200  KL 1.867  MSE 5.9368  ppl  1119.68  (227s)
+  [D_paper_STE] step  300  KL 1.726  MSE 5.2927  ppl   926.19  (336s)
+  [D_paper_STE] step  400  KL 1.587  MSE 4.7887  ppl   908.31  (444s)
+  [D_paper_STE] step  500  KL 1.627  MSE 5.2216  ppl   812.55  (551s)
+[D_paper_STE] FINAL ppl 812.55  (init 277732.3, FP32 148.24)
+
+
+
+[E_paper_noresidual] bpw 1.0 (real 0.999) sign=smooth lam=10.0 residual=0 lr=0.001 warmup=0.02 | FP32 ppl 148.24 | 
+init ppl 145635.2 | latents with |x|<0.03: 58.9%
+  [E_paper_noresidual] step  100  KL 2.153  MSE 6.2945  ppl  1267.45  (103s)
+  [E_paper_noresidual] step  200  KL 1.764  MSE 5.5899  ppl  1072.38  (208s)
+  [E_paper_noresidual] step  300  KL 1.610  MSE 5.0730  ppl   828.73  (315s)
+  [E_paper_noresidual] step  400  KL 1.527  MSE 4.6397  ppl   795.76  (423s)
+  [E_paper_noresidual] step  500  KL 1.515  MSE 5.0386  ppl   743.81  (527s)
+[E_paper_noresidual] FINAL ppl 743.81  (init 145635.2, FP32 148.24)
+
+

@@ -1,0 +1,54 @@
+﻿devices: gfx804 (10 CUs, 2048 MB), gfx902 (7 CUs, 7751 MB)
+
+correctness check, one 11008x4096 LittleBit layer (rank 133 x 2 paths) vs numpy reference:
+  CPU numba (Ryzen 5 5500U)                max rel err 4.7e-07
+  GPU gfx804 (10 CUs)                      max rel err 5.4e-07
+  GPU gfx902 (7 CUs)                       max rel err 5.4e-07
+
+Dense FP32 baseline (one block timed, x32 - a dense 7B does NOT fit in these GPUs):
+  CPU PyTorch FP32                           1188.1 ms/token =  0.84 tok/s
+  GPU gfx804 (10 CUs)                        1063.9 ms/token =  0.94 tok/s
+  GPU gfx902 (7 CUs)                          980.4 ms/token =  1.02 tok/s
+
+LittleBit 0.1 BPW, whole 32-layer model resident: 84 MB of weights (ranks 86/133), built in 0s
+  CPU numba (Ryzen 5 5500U)                   268.1 ms/token =   3.73 tok/s   (  4.4x vs dense on same device,   4.4x vs CPU dense)
+  GPU gfx804 (10 CUs)                         129.9 ms/token =   7.70 tok/s   (  8.2x vs dense on same device,   9.1x vs CPU dense)
+  GPU gfx902 (7 CUs)                           61.7 ms/token =  16.20 tok/s   ( 15.9x vs dense on same device,  19.2x vs CPU dense)
+
+LittleBit 0.3 BPW, whole 32-layer model resident: 238 MB of weights (ranks 290/431), built in 0s
+python : Traceback (most recent call last):
+At line:1 char:302
++ ... = 'PlainText' } catch {} } }; python -u littlebit_gpu.py 2>&1 | Tee-O ...
++                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\mzees\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\02860b97-a928-4482-940b-e1be00
+bcbbbb\3a18eed9-dab2-4110-867d-3cf79e6bbaa3\scratch-2026-11-20-5aefe1\littlebit_gpu.py", line 247, in <module>
+    for e in [CpuLB(layers)] + [GpuLB(d, layers) for d in devs]:
+                                ~~~~~^^^^^^^^^^^
+  File "C:\Users\mzees\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\02860b97-a928-4482-940b-e1be00
+bcbbbb\3a18eed9-dab2-4110-867d-3cf79e6bbaa3\scratch-2026-11-20-5aefe1\littlebit_gpu.py", line 154, in __init__
+    self.ctx = cl.Context([dev]); self.q = cl.CommandQueue(self.ctx)
+                                           ~~~~~~~~~~~~~~~^^^^^^^^^^
+pyopencl._cl.RuntimeError: CommandQueue failed: OUT_OF_HOST_MEMORY
+
+===== rerun for 0.3 BPW =====
+devices: gfx804 (10 CUs, 2048 MB), gfx902 (7 CUs, 7751 MB)
+
+correctness check, one 11008x4096 LittleBit layer (rank 133 x 2 paths) vs numpy reference:
+  CPU numba (Ryzen 5 5500U)                max rel err 4.7e-07
+  GPU gfx804 (10 CUs)                      max rel err 5.4e-07
+  GPU gfx902 (7 CUs)                       max rel err 5.4e-07
+
+Dense FP32 baseline (one block timed, x32 - a dense 7B does NOT fit in these GPUs):
+  CPU PyTorch FP32                           1190.5 ms/token =  0.84 tok/s
+  GPU gfx804 (10 CUs)                        1065.4 ms/token =  0.94 tok/s
+  GPU gfx902 (7 CUs)                          911.1 ms/token =  1.10 tok/s
+
+LittleBit 0.3 BPW, whole 32-layer model resident: 238 MB of weights (ranks 290/431), built in 0s
+  CPU numba (Ryzen 5 5500U)                   403.6 ms/token =   2.48 tok/s   (  2.9x vs dense on same device,   2.9x vs CPU dense)
+  GPU gfx804 (10 CUs)                         176.5 ms/token =   5.66 tok/s   (  6.0x vs dense on same device,   6.7x vs CPU dense)
+  GPU gfx902 (7 CUs)                           64.3 ms/token =  15.54 tok/s   ( 14.2x vs dense on same device,  18.5x vs CPU dense)
+
+(linear layers only; attention, embeddings and LM head not included for any method)

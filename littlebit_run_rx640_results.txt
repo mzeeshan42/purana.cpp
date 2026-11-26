@@ -1,0 +1,22 @@
+﻿
+device: RX 640 (gfx804) | eval: 6x512 WikiText-2 test tokens
+original FP32 Pythia-14M (PyTorch): perplexity 141.37
+  sample: The history of the city began in the' mid-10-May 2003. In September 2001, a busy, steady, progressive 
+population of the major city in the city was plagued by nearly half'
+=== trained LittleBit 2.0 BPW ===
+  linear layers as bits on GPU: 312 KB  (FP32: 4608 KB) | output head FP16: 12.3 MB
+  perplexity  PyTorch (CPU):   383.97   RX 640 engine:   383.97   (3066 tokens one at a time in 109s = 28 tok/s)
+  sample (RX 640, 32 tok/s): The history of the city began in the' town.G, they captured the coast of Woodworld, Se. 
+Park, University of the town, the village was established and successively rebuilt by the'
+=== trained LittleBit 1.0 BPW ===
+  linear layers as bits on GPU: 175 KB  (FP32: 4608 KB) | output head FP16: 12.3 MB
+  perplexity  PyTorch (CPU):   478.25   RX 640 engine:   478.26   (3066 tokens one at a time in 108s = 28 tok/s)
+  sample (RX 640, 33 tok/s): The history of the city began in the" century.s, Yesty and Congel conjoph, noted, more 
+the gods and as the comaap *the as Archbishop Kelly's another"
+=== trained LittleBit 0.7 BPW ===
+  linear layers as bits on GPU: 126 KB  (FP32: 4608 KB) | output head FP16: 12.3 MB
+  perplexity  PyTorch (CPU):   549.32   RX 640 engine:   549.32   (3066 tokens one at a time in 108s = 28 tok/s)
+  sample (RX 640, 34 tok/s): The history of the city began in the" European States,\nusing Kim's views of assets or, 
+shall, 9: ARrdur, the climate growth of the Allies helped to stand"
+
+

@@ -1,0 +1,25 @@
+﻿baseline do nothing                    : final acc  49.3% | solved   0.0%
+baseline random nudges                 : final acc  49.6% | solved   0.0%
+baseline hand-written chain-rule guess : final acc  75.0% | solved   6.2%
+gen    1 | train reward 0.497 | held-out: final acc  50.3% solved   0.0% | 2.60s/gen ETA 17.3 min
+gen   20 | train reward 0.535 | held-out: final acc  51.4% solved   0.0% | 2.29s/gen ETA 14.5 min
+gen   40 | train reward 0.611 | held-out: final acc  63.0% solved   0.0% | 2.22s/gen ETA 13.3 min
+gen   60 | train reward 0.664 | held-out: final acc  67.4% solved   0.0% | 2.14s/gen ETA 12.1 min
+gen   80 | train reward 0.671 | held-out: final acc  68.1% solved   0.0% | 2.11s/gen ETA 11.3 min
+gen  100 | train reward 0.693 | held-out: final acc  72.2% solved   0.0% | 2.10s/gen ETA 10.5 min
+gen  120 | train reward 0.716 | held-out: final acc  73.1% solved   0.2% | 2.09s/gen ETA 9.8 min
+gen  140 | train reward 0.732 | held-out: final acc  73.9% solved   0.0% | 2.09s/gen ETA 9.1 min
+gen  160 | train reward 0.739 | held-out: final acc  74.6% solved   0.4% | 2.09s/gen ETA 8.3 min
+gen  180 | train reward 0.741 | held-out: final acc  76.2% solved   0.0% | 2.10s/gen ETA 7.7 min
+gen  200 | train reward 0.739 | held-out: final acc  76.3% solved   0.4% | 2.10s/gen ETA 7.0 min
+gen  220 | train reward 0.753 | held-out: final acc  77.5% solved   0.4% | 2.11s/gen ETA 6.3 min
+gen  240 | train reward 0.745 | held-out: final acc  77.1% solved   1.0% | 2.13s/gen ETA 5.7 min
+gen  260 | train reward 0.760 | held-out: final acc  78.0% solved   1.0% | 2.24s/gen ETA 5.2 min
+gen  280 | train reward 0.779 | held-out: final acc  79.1% solved   1.0% | 2.45s/gen ETA 4.9 min
+gen  300 | train reward 0.758 | held-out: final acc  78.7% solved   1.2% | 2.59s/gen ETA 4.3 min
+gen  320 | train reward 0.774 | held-out: final acc  79.8% solved   0.8% | 2.61s/gen ETA 3.5 min
+gen  340 | train reward 0.788 | held-out: final acc  80.9% solved   0.6% | 2.59s/gen ETA 2.6 min
+gen  360 | train reward 0.822 | held-out: final acc  80.1% solved   1.0% | 2.59s/gen ETA 1.7 min
+gen  380 | train reward 0.800 | held-out: final acc  81.4% solved   1.4% | 2.57s/gen ETA 0.9 min
+gen  400 | train reward 0.809 | held-out: final acc  81.4% solved   1.8% | 2.57s/gen ETA 0.0 min
+saved D:\Purana.cpp\research\shadow_rl\agent.pt

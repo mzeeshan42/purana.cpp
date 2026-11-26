@@ -1,0 +1,35 @@
+﻿data: 21.1M train bytes, 1.11M val bytes
+model: {'D': 192, 'L': 4, 'H': 6, 'FF': 768, 'ctx': 128} | 1.85M parameters | lr 0.002 | 3000 steps x 32x128 bytes
+step   100/3000 | loss 3.1064 | 0.56s/step | ETA 27.0 min
+step   200/3000 | loss 2.2955 | 0.52s/step | ETA 24.4 min
+step   300/3000 | loss 1.8503 | 0.52s/step | ETA 23.6 min
+step   400/3000 | loss 1.5703 | 0.54s/step | ETA 23.3 min
+step   500/3000 | loss 1.3912 | 0.55s/step | ETA 23.0 min | val 1.9284 bits/byte
+step   600/3000 | loss 1.2965 | 0.65s/step | ETA 26.1 min
+step   700/3000 | loss 1.2311 | 0.64s/step | ETA 24.7 min
+step   800/3000 | loss 1.1796 | 0.63s/step | ETA 23.0 min
+step   900/3000 | loss 1.1367 | 0.61s/step | ETA 21.4 min
+step  1000/3000 | loss 1.1092 | 0.61s/step | ETA 20.3 min | val 1.5724 bits/byte
+step  1100/3000 | loss 1.0705 | 0.61s/step | ETA 19.3 min
+step  1200/3000 | loss 1.0492 | 0.61s/step | ETA 18.2 min
+step  1300/3000 | loss 1.0275 | 0.60s/step | ETA 17.1 min
+step  1400/3000 | loss 1.0095 | 0.60s/step | ETA 16.1 min
+step  1500/3000 | loss 0.9902 | 0.60s/step | ETA 15.0 min | val 1.4187 bits/byte
+step  1600/3000 | loss 0.9730 | 0.61s/step | ETA 14.2 min
+step  1700/3000 | loss 0.9547 | 0.61s/step | ETA 13.2 min
+step  1800/3000 | loss 0.9389 | 0.61s/step | ETA 12.2 min
+step  1900/3000 | loss 0.9310 | 0.61s/step | ETA 11.1 min
+step  2000/3000 | loss 0.9121 | 0.61s/step | ETA 10.1 min | val 1.3177 bits/byte
+step  2100/3000 | loss 0.8974 | 0.60s/step | ETA 9.1 min
+step  2200/3000 | loss 0.8876 | 0.61s/step | ETA 8.1 min
+step  2300/3000 | loss 0.8781 | 0.61s/step | ETA 7.1 min
+step  2400/3000 | loss 0.8791 | 0.61s/step | ETA 6.1 min
+step  2500/3000 | loss 0.8624 | 0.61s/step | ETA 5.0 min | val 1.2597 bits/byte
+step  2600/3000 | loss 0.8618 | 0.61s/step | ETA 4.1 min
+step  2700/3000 | loss 0.8575 | 0.61s/step | ETA 3.0 min
+step  2800/3000 | loss 0.8519 | 0.61s/step | ETA 2.0 min
+step  2900/3000 | loss 0.8555 | 0.61s/step | ETA 1.0 min
+step  3000/3000 | loss 0.8505 | 0.61s/step | ETA 0.0 min | val 1.2405 bits/byte
+saved D:\Purana.cpp\tiny\fp.pt
+sample:
+Once upon a time, there was a big box named Spot. Spot liked to play in the water and grandma felt proud and because it was you too. He saw waiting on the ground and came home and looked at the pink to all the turtle

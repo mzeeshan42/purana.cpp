@@ -1,0 +1,32 @@
+# model weights, checkpoints and datasets (too big for git; rebuild with tools/ and kaggle/)
+models/
+data/
+kaggle/runs/
+*.prna
+*.lbit
+*.pt
+*.safetensors
+*.gguf
+*.npy
+*.zip
+*.bin
+!eval_tokens.bin
+
+# build outputs
+*.exe
+*.o
+*.elf
+*.map
+**/build/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# local secrets (never commit)
+.kaggle/
+access_token
+kaggle.json
+.env

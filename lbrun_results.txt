@@ -1,0 +1,50 @@
+﻿===== LittleBit 2.0 BPW =====
+device: gfx804 | model pythia14m_2.0.lbit: D=128 layers=6 vocab=50304 | LittleBit layers 312 KB | loaded in 0.19s
+perplexity: 383.97 over 3066 tokens  (15.3s, 200 tok/s incl. reading 50k logits per token)
+GPU-only speed: 417 tok/s (2.40 ms per token, 81 GPU jobs per token)
+
+prompt + generation (temperature 0.8):
+The history of the city began in the War II for the West Department.
+
+
+ 1720. 2018, On the 1500-2010 at 15 August 2011 the 2011– net. The New Board.
+ the first part of The La Blims, Military Minister. B., V.C. Jahits in Concord Canary. He
+
+generation: 228 tok/s
+
+===== LittleBit 1.0 BPW =====
+device: gfx804 | model pythia14m_1.0.lbit: D=128 layers=6 vocab=50304 | LittleBit layers 175 KB | loaded in 0.19s
+perplexity: 478.26 over 3066 tokens  (14.3s, 215 tok/s incl. reading 50k logits per token)
+GPU-only speed: 471 tok/s (2.12 ms per token, 81 GPU jobs per token)
+
+prompt + generation (temperature 0.8):
+The history of the city began in the station and French counterparts of the blood,-- for his host. Eroc just the countryside. Carlch described in the island. Koul, P. Cal.
+
+a. Mistagia three-desktop (O) 11), in a minor submarine [He Productions in May 15 ,
+
+generation: 250 tok/s
+
+===== LittleBit 0.7 BPW =====
+device: gfx804 | model pythia14m_0.7.lbit: D=128 layers=6 vocab=50304 | LittleBit layers 126 KB | loaded in 0.17s
+perplexity: 549.32 over 3066 tokens  (14.6s, 211 tok/s incl. reading 50k logits per token)
+GPU-only speed: 484 tok/s (2.07 ms per token, 81 GPU jobs per token)
+
+prompt + generation (temperature 0.8):
+The history of the city began in the critical integration and moving and the previous time. The Primso and Imand has have accepted. schools
+New. team 4th World Conference, by the Rori-A.V. Murray and March 1942,online , of the western Minister of the battle towards the Texas Embassy in America. Park
+
+generation: 253 tok/s
+
+
+===== iGPU (gfx902), 2.0 BPW =====
+device: gfx902 | model pythia14m_2.0.lbit: D=128 layers=6 vocab=50304 | LittleBit layers 312 KB | loaded in 0.23s
+GPU-only speed: 227 tok/s (4.40 ms per token, 81 GPU jobs per token)
+
+prompt + generation (temperature 0.8):
+The history of the city began in the War II for the West Department.
+
+
+ 1720. 2018, On the 1500-2010 at 15 August 2011 the 2011– net. The New Board.
+ the first part of The La Blims, Military Minister. B., V.C. Jahits in Concord Canary. He
+
+generation: 152 tok/s

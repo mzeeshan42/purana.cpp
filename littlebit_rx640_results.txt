@@ -1,0 +1,25 @@
+﻿device: gfx804 = RX 640, 10 CUs, 2048 MB GDDR5
+
+correctness:
+  dense FP16 kernel        max rel err 3.7e-07
+  LittleBit fused kernels  max rel err 5.8e-07
+
+Model: 7B width, 4 layers (dense FP16 needs 386 MB per layer -> 4 fit in 2 GB)
+
+Dense FP16, 4 layers                           1544.0 MB |    59.1 ms/token =   16.9 tok/s | weights read at  27.4 GB/s | output finite: True
+LittleBit 0.1 BPW, same 4 layers                 10.5 MB |     6.3 ms/token =  159.0 tok/s | weights read at   1.7 GB/s | output finite: True
+LittleBit 0.3 BPW, same 4 layers                 29.8 MB |    11.3 ms/token =   88.4 tok/s | weights read at   2.8 GB/s | output finite: True
+LittleBit 0.55 BPW, same 4 layers                54.2 MB |    18.0 ms/token =   55.5 tok/s | weights read at   3.2 GB/s | output finite: True
+LittleBit 1.0 BPW, same 4 layers                 97.5 MB |    30.4 ms/token =   32.8 tok/s | weights read at   3.4 GB/s | output finite: True
+
+Same memory as the dense model: how big a LittleBit model fits?
+   0.1 BPW:   9.4x faster than dense; the 4-layer dense memory would hold ~590 LittleBit layers
+   0.3 BPW:   5.2x faster than dense; the 4-layer dense memory would hold ~207 LittleBit layers
+  0.55 BPW:   3.3x faster than dense; the 4-layer dense memory would hold ~113 LittleBit layers
+   1.0 BPW:   1.9x faster than dense; the 4-layer dense memory would hold ~63 LittleBit layers
+
+Full 32-layer 7B-shaped LittleBit model on the RX 640 (dense would need ~12.6 GB):
+LittleBit 0.1 BPW, 32 layers                     83.7 MB |    30.5 ms/token =   32.8 tok/s | weights read at   2.9 GB/s | output finite: True
+LittleBit 0.3 BPW, 32 layers                    238.5 MB |    73.9 ms/token =   13.5 tok/s | weights read at   3.4 GB/s | output finite: True
+
+(attention score/softmax math and embeddings/LM head are left out, same for every model)

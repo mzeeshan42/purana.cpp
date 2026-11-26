@@ -1,0 +1,22 @@
+﻿
+RX 640 (gfx804), everything on GPU | eval 6x512 WikiText-2 test tokens
+=== trained LittleBit 2.0 BPW ===
+  perplexity  PyTorch (CPU):   383.97   RX 640 all-GPU engine:   383.97   (diff 0.001%)
+  speed: all-GPU     62 tok/s  vs  old hybrid   27 tok/s  ->  2.3x faster  | perplexity pass: 64 tok/s
+  sample: The history of the city began in the' town.G, they captured the coast of Woodworld, Se. Park, University of 
+the town, the village was established and successively rebuilt by the cities of the island. The south coast became the 
+south of the north of south. But, when it was operated in the city of _m/'
+=== trained LittleBit 1.0 BPW ===
+  perplexity  PyTorch (CPU):   478.25   RX 640 all-GPU engine:   478.26   (diff 0.000%)
+  speed: all-GPU     66 tok/s  vs  old hybrid   31 tok/s  ->  2.2x faster  | perplexity pass: 68 tok/s
+  sample: The history of the city began in the" century.s, Yesty and Congel conjoph, noted, more the gods and as the 
+comaap *the as Archbishop Kelly's another Russian tradition, Anche in the Gallery made the nation of the Man\nzo, or 
+the kingdom and the Legislature, and the military Count of the"
+=== trained LittleBit 0.7 BPW ===
+  perplexity  PyTorch (CPU):   549.32   RX 640 all-GPU engine:   549.32   (diff 0.000%)
+  speed: all-GPU     67 tok/s  vs  old hybrid   31 tok/s  ->  2.2x faster  | perplexity pass: 62 tok/s
+  sample: The history of the city began in the" European States,\nusing Kim's views of assets or, shall, 9: ARrdur, 
+the climate growth of the Allies helped to stand with the same opinion of the numbers of organic national equipment. 
+States. or gallers and the Bureau of the Picyar, as its old-"
+
+

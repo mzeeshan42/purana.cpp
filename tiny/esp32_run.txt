@@ -1,0 +1,66 @@
+﻿
+
+Once upon a time, there was a little bunny named Tim. Tim loved to play with his friends too fast for. Tim was scared, but he was not tired. But his car was dead. He did not start to play with his friends. He stopped some high, restanding his spins. He ran and walked with the crocodile and looked for the mind at the cap stick it was a big, shiny mitten. The while was sad because it was there.
+The rain, woman said
+
+--------------------------------------------------
+
+ generated : 400 bytes in 67.52 s -> 5.92 tokens/s (169 ms/token)
+ prompt    : 15 bytes in 1.97 s | window refills: 3 (12.58 s)
+ time split (all tokens incl. prompt/refills, 80.4 s):
+   LittleBit: scale+quantize input      5.6%
+   LittleBit: 1-bit sums (LUT)         37.5%
+   LittleBit: output scales            24.3%
+   attention                           24.7%
+   layer norms                          5.4%
+   output head                          2.4%
+ free heap : 190 KB
+--------------------------------------------------
+
+
+Type a prompt + Enter within 8 s (or wait for an automatic story)...
+
+
+
+Lily and her dog Max went to the park. They went to the silly and a long up all a pretty.
+
+
+--------------------------------------------------
+
+ generated : 52 bytes in 8.59 s -> 6.06 tokens/s (165 ms/token)
+ prompt    : 37 bytes in 5.06 s | window refills: 0 (0.00 s)
+ time split (all tokens incl. prompt/refills, 13.4 s):
+   LittleBit: scale+quantize input      6.0%
+   LittleBit: 1-bit sums (LUT)         39.9%
+   LittleBit: output scales            25.9%
+   attention                           19.8%
+   layer norms                          5.8%
+   output head                          2.6%
+ free heap : 190 KB
+--------------------------------------------------
+
+
+Type a prompt + Enter within 8 s (or wait for an automatic story)...
+
+
+
+Tom had a big red ball. He thought it was so good at the sunflowers closed.
+One day, Bird smiled and saw a big shiny car. It wanted to go it. He was all and proud what he had many her doing things. Jack is a big broken in a big, healt. It's too big colorful and dragon." The sun was tired, but the bird was the bird. The ball was sad. It was red and white toys, but the cow was dead as singing around the mail and had gave 
+
+--------------------------------------------------
+
+ generated : 400 bytes in 67.76 s -> 5.90 tokens/s (169 ms/token)
+ prompt    : 22 bytes in 2.92 s | window refills: 4 (16.77 s)
+ time split (all tokens incl. prompt/refills, 85.7 s):
+   LittleBit: scale+quantize input      5.7%
+   LittleBit: 1-bit sums (LUT)         37.8%
+   LittleBit: output scales            24.5%
+   attention                           24.1%
+   layer norms                          5.4%
+   output head                          2.5%
+ free heap : 190 KB
+--------------------------------------------------
+
+
+Type a prompt + Enter within 8 s (or wait for an automatic story)...
+

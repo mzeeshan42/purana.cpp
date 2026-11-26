@@ -1,0 +1,25 @@
+﻿device : gfx804 (2.0 GB)
+model  : models\opt125m_1.0_c4wiki.prna | opt 12 layers, d=768, heads=12, ff=3072, vocab=50272, ctx=2048 | 0.9848 bits/weight
+memory : LittleBit layers 10.18 MB | all GPU buffers 232.7 MB | loaded in 2.15s | 147 GPU jobs per token
+
+perplexity: 140 windows x 2048 tokens (official LittleBit protocol)
+  window   1/140  running ppl 51.9299  | 70 tok/s | ETA 4061s
+  window   2/140  running ppl 59.3427  | 67 tok/s | ETA 4206s
+  window   3/140  running ppl 68.9219  | 66 tok/s | ETA 4258s
+  window   4/140  running ppl 72.4253  | 64 tok/s | ETA 4345s
+  window   5/140  running ppl 70.7682  | 63 tok/s | ETA 4409s
+  window   6/140  running ppl 66.4044  | 63 tok/s | ETA 4376s
+  window   7/140  running ppl 63.3326  | 63 tok/s | ETA 4292s
+  window   8/140  running ppl 64.3037  | 64 tok/s | ETA 4211s
+  window   9/140  running ppl 66.2757  | 65 tok/s | ETA 4140s
+  window  10/140  running ppl 65.5653  | 65 tok/s | ETA 4071s
+  window  11/140  running ppl 65.1745  | 66 tok/s | ETA 4009s
+  window  12/140  running ppl 63.8637  | 66 tok/s | ETA 3954s
+  window  13/140  running ppl 64.1732  | 67 tok/s | ETA 3900s
+  window  14/140  running ppl 64.3622  | 67 tok/s | ETA 3853s
+  window  15/140  running ppl 65.3541  | 67 tok/s | ETA 3809s
+  window  16/140  running ppl 66.5429  | 67 tok/s | ETA 3768s
+  window  17/140  running ppl 66.2067  | 67 tok/s | ETA 3733s
+  window  18/140  running ppl 65.8022  | 68 tok/s | ETA 3695s
+  window  19/140  running ppl 65.0458  | 68 tok/s | ETA 3658s
+  window  20/140  running ppl 65.7942  | 68 tok/s | ETA 3631s

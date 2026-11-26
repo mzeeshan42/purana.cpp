@@ -1,0 +1,24 @@
+===== binary: 1024 unseen tasks, 64 steps max =====
+
+--- 1. yardsticks (the cheaters try every possible change before each move; the agent tries none) ---
+random changes                         : solved   0.0% | final acc  50.4% | steps   0.0
+cheater, greedy (best change)          : solved  38.8% | final acc  93.9% | steps  17.2
+cheater, greedy + random sideways moves: solved  42.5% | final acc  92.5% | steps  20.9
+cheater, random non-worsening change   : solved  30.8% | final acc  91.5% | steps  35.6
+RL agent (sampled, no lookahead)       : solved  32.0% | final acc  84.7% | steps  27.4
+
+--- 2. what does it use? (shuffle one group of its inputs across tasks) ---
+without weights         : solved   4.5% | final acc  68.1% | steps  38.5
+without memory          : solved  32.7% | final acc  84.6% | steps  29.9
+without hidden outputs  : solved   9.4% | final acc  74.2% | steps  38.3
+without network outputs : solved   2.0% | final acc  72.6% | steps  41.7
+without targets         : solved   0.0% | final acc  50.6% | steps   0.0
+
+--- 3. credit assignment: where does it put its probability? ---
+probability on changes that HELP   : agent  48.5%  vs uniform  25.1%
+probability on NEUTRAL changes     : agent  20.0%  vs uniform  18.0%
+probability on changes that HURT   : agent  31.4%  vs uniform  56.9%
+probability of doing nothing       :   0.2%
+its single favourite change helps  :  49.1% of the time
+rank correlation of its preferences with the TRUE effect (oracle)      : +0.375
+rank correlation of its preferences with the backprop-sign score       : +0.259
