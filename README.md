@@ -30,12 +30,15 @@ Chat perplexity is measured on held-out UltraChat conversations.
 
 ### Speed
 
-Measured with `--bench`. The model file is 2.3 GB, the RX 640's GPU buffers take 292 MB, and the output head is q4.
+Measured on 2026-11-27 with `--bench`, plus a 60-token sampled generation. The model file is 2.3 GB, the GPU buffers take 292 MB, and the output head is q4.
 
-| Device | Context 128 | Context 1024 | Context 2048 |
-|---|---|---|---|
-| AMD RX 640 (2 GB, OpenCL) | 42 tok/s | 39 tok/s | 37 tok/s |
-| Ryzen 5 5500U, 6 threads (`--cpu`) | 36 tok/s | 33 tok/s | 30 tok/s |
+| Device | Context 128 | Context 1024 | Context 2048 | Generating |
+|---|---|---|---|---|
+| AMD RX 640 (2 GB, OpenCL) | 41 tok/s | 38 tok/s | 36 tok/s | 37 tok/s |
+| AMD Vega 7 iGPU (Ryzen 5 5500U, OpenCL) | 38 tok/s | 36 tok/s | 35 tok/s | 34 tok/s |
+| Ryzen 5 5500U, 6 threads (`--cpu`) | 38 tok/s | 33 tok/s | 31 tok/s | 36 tok/s |
+
+All three backends produce the same text for the same seed. Over 700 positions, their logits differ by at most 0.002 and they pick the same top token at every position.
 
 Where the time goes on the RX 640:
 - The q4 output head (262k vocabulary × 1536) runs at about 84% of the card's measured 27 GB/s read bandwidth.
@@ -56,25 +59,35 @@ Where the time goes on the RX 640:
 - A GPU with an OpenCL driver, or a CPU with AVX2 + FMA.
 - MinGW-w64 `g++` (for example [MSYS2](https://www.msys2.org/): `pacman -S mingw-w64-ucrt-x86_64-gcc`).
 
+**1. Build:**
+
 ```powershell
 .\build.ps1
 ```
 
+**2. Get the model.** The trained part is in this repo: [`release/gemma4-e2b-it-lb0.1`](release/gemma4-e2b-it-lb0.1), 27 MB. Everything else comes from the standard Gemma 4 E2B-it GGUF that you may already have, for example [unsloth/gemma-4-E2B-it-GGUF](https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF) `Q4_K_M`. The script combines the two and checks the result:
+
 ```powershell
-.\purana.exe models\gemma4_e2b_lb0.1_s3.prna --chat --head q4
+pip install -r tools\requirements.txt
 ```
 
 ```powershell
-.\purana.exe models\gemma4_e2b_lb0.1_s3.prna --chat --cpu --threads 6
+python tools\make_model.py --gguf path\to\gemma-4-E2B-it-Q4_K_M.gguf
 ```
 
-**Making a `.prna` model:** Purana does not download anything. Combine a LittleBit checkpoint, which has only the compressed decoder (~27 MB), with a Gemma 4 E2B-it GGUF, which provides the tokenizer, token embedding and per-layer embedding table:
+Use `--download` instead of `--gguf` to fetch the exact tested GGUF (3.1 GB). With that file, the script verifies that your model is bit-identical to the published build.
+
+**3. Chat:** on the GPU, or with `--cpu` on the CPU.
 
 ```powershell
-python tools\export_gemma4.py CHECKPOINT_DIR gemma-4-E2B-it-Q4_K_M.gguf models\gemma4_e2b_lb0.1.prna
+.\purana.exe models\gemma4-e2b-it-lb0.1.prna --chat --head q4
 ```
 
-For OPT checkpoints from the official LittleBit code, use `tools\export_official.py`.
+```powershell
+.\purana.exe models\gemma4-e2b-it-lb0.1.prna --chat --cpu
+```
+
+To convert your own checkpoints, use `tools\export_gemma4.py CHECKPOINT_DIR GGUF OUT.prna`. For OPT checkpoints from the official LittleBit code, use `tools\export_official.py`.
 
 ## Usage
 
@@ -128,6 +141,7 @@ The file format is documented in [docs/prna-format.md](docs/prna-format.md), and
 ```
 src/purana.cpp        the engine (GPU + CPU backends, tokenizers, chat)
 build.ps1             build script
+release/              published LittleBit checkpoints (the trained part only) + checksums
 tools/                exporters (.prna writer, Gemma 4 / official LittleBit), PyTorch reference runners
 training/             LittleBit-2 QAT scripts and Kaggle notebooks (2x T4 and TPU v5e-8), session push folders
 tests/                export round-trip and LittleBit core tests

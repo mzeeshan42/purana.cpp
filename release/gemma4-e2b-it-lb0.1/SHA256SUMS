@@ -1,0 +1,8 @@
+# files in this folder
+0cdfeb4265d296ae0a1928e50089442261a2a45ee42df2ce81f82403f9a79076  model.safetensors
+5babf5a04345d3add8e1ea62bbf425908e49c2d9e6ac4c1219c91b4a13554c76  config.json
+302ef843e054f8fbbcd98e44a223443c5aac124b359de436922fa9a1b606ec19  littlebit_config.json
+# the GGUF it was built with: unsloth/gemma-4-E2B-it-GGUF, revision f064409f340b34190993560b2168133e5dbae558
+ac0069ebccd39925d836f24a88c0f0c858d20578c29b21ab7cedce66ee576845  gemma-4-E2B-it-Q4_K_M.gguf
+# the result of tools/make_model.py with that GGUF
+46bea6f381d3d0797f731c36bfad9a9c9e8dd1c3a050bfb4a2547af709c8a813  gemma4-e2b-it-lb0.1.prna

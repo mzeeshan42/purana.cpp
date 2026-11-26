@@ -1,0 +1,18 @@
+{
+  "model_id": "google/gemma-4-E2B-it",
+  "eff_bit": 0.1,
+  "quant_func": "SmoothSign",
+  "residual": true,
+  "use_itq": true,
+  "itq_n_iter": 50,
+  "kv_factor": 1.0,
+  "split_dim": 1024,
+  "min_split_dim": 8,
+  "step": 7381,
+  "train_tokens": 120930304,
+  "note": "text decoder only; embed_tokens, lm_head (tied) and the PLE table are unchanged from model_id",
+  "lb_layers": 276,
+  "weights": 1876819968,
+  "bits_per_weight": 0.09524318253359604,
+  "lb_mb": 21.309173917165026
+}

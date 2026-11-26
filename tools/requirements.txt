@@ -1,0 +1,6 @@
+# Python packages for the exporters and reference runners in tools/ (tested versions)
+numpy>=2.0
+torch>=2.4            # CPU build is enough: pip install torch --index-url https://download.pytorch.org/whl/cpu
+safetensors>=0.4
+gguf>=0.18
+transformers==5.24.1  # Gemma 4 config and RoPE code

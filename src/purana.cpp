@@ -734,7 +734,9 @@ struct LBGroup {
     // mode: see lb_out (3 = GeGLU of a [gate | up] group, 4 = gelu(out) * aux[aoff + i])
     void operator()(cl_mem x, cl_mem y, int mode, cl_mem aux = nullptr, int aoff = 0) {
         run(K_rank, (size_t)R / 4 * 64, 64, Vp, x, G, L, goff, tidx, t, din / 32);
-        run(K_out, up(mode == 3 ? dout / 2 : dout, 64), 64, U, t, H, pmeta, mmeta, mstart, nm, bias, y, mode, aux ? aux : y, aoff);
+        // without aux, bind another read-only buffer: binding y twice (as output and as const input) makes the Vega
+        // (gfx902) compiler produce wrong results
+        run(K_out, up(mode == 3 ? dout / 2 : dout, 64), 64, U, t, H, pmeta, mmeta, mstart, nm, bias, y, mode, aux ? aux : t, aoff);
     }
 };
 
