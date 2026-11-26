@@ -1,14 +1,16 @@
-// purana.cpp - Purana inference engine: LittleBit (.prna) models on any OpenCL GPU, no SDK, no dependencies.
+// purana.cpp - Purana inference engine: LittleBit (.prna) models on any OpenCL GPU or an AVX2 CPU.
+//              One file, no SDK, no dependencies (OpenCL is loaded at runtime from the driver).
 //
 // Architectures: opt    (pre-LN OPT: learned positions with offset 2, ReLU, biases, tied head)
 //                gemma4 (Gemma 4 E2B text decoder: RMSNorm, 1 KV head, sliding + global attention, KV sharing,
 //                        GeGLU, per-layer embeddings (table stays in the mapped file, one row per token on the CPU),
 //                        soft-capped tied head; chat template built in)
-// LittleBit weights stay PACKED on the GPU (32 signs per uint); kernels add or subtract activations
-// according to each bit, they never rebuild a weight matrix.
+// LittleBit weights stay PACKED (32 signs per uint); kernels add or subtract activations according to each bit,
+// they never rebuild a weight matrix.
 //
-// build:  g++ -O2 -std=c++17 -static purana.cpp -o purana.exe
+// build:  .\build.ps1      (or: g++ -O2 -std=c++17 -static src/purana.cpp -o purana.exe)
 // usage:  purana.exe MODEL.prna [options]
+//   --cpu               run on the CPU (gemma4; AVX2 + FMA)    --threads N   CPU threads (default: physical cores)
 //   --device NAME       substring of the OpenCL device name (default gfx804 = RX 640; gfx902 = Vega iGPU)
 //   --head q8|q4|f16    token embedding / output head format on the GPU (default q8, quantized at load)
 //   --kv f16|f32        KV cache format (default f16)
@@ -18,7 +20,7 @@
 //   --chat              interactive chat in the terminal (/reset, /exit)
 //   --temp T            temperature (0 = greedy, default 0.8; chat 0.7)   --topk K  (default 40)   --seed S
 //   --rep R             repetition penalty on the last 64 tokens (default 1.0; chat 1.15)
-//   --bench             GPU-only speed test                      --profile T  time each GPU stage at context T
+//   --bench             speed test (no sampling)                   --profile T  time each GPU stage at context T
 //   --tok-test IDS.npy  tokenizer check: decode ids, re-encode, compare
 //   --dump-logits IDS.npy OUT.bin   raw float32 logits for every position of the first window (for tests)
 //   --raw               gemma4: send --prompt as plain text instead of a chat turn
@@ -1806,7 +1808,7 @@ int main(int argc, char** argv) {
             for (int i = 0; i < NB; i++) { m.step(100 + i, T - NB + i); if (i % 32 == 31) SYNC(); }
             SYNC();
             const double dt = (now() - t0) / NB;
-            printf("bench : GPU-only %.0f tok/s at context ~%d (%.2f ms/token)\n", 1.0 / dt, T, dt * 1000);
+            printf("bench : %s %.0f tok/s at context ~%d (%.2f ms/token)\n", cpu ? "CPU" : "GPU-only", 1.0 / dt, T, dt * 1000);
         }
     }
 

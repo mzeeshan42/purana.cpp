@@ -1,6 +1,6 @@
 """
 Builds kaggle/bnn_rl_discovery.ipynb: an RL agent that must discover how to train a tiny binary network (GPU 0)
-and a tiny ternary network (GPU 1) at the same time, from raw facts only. Embeds research/bnn_rl.py.
+and a tiny ternary network (GPU 1) at the same time, from raw facts only. Embeds experiments/bnn_rl/bnn_rl.py.
 usage: python kaggle/build_bnn_rl_notebook.py
 """
 import json, os
@@ -27,7 +27,7 @@ so it has to learn a *method*, not answers.
 
 Settings: **Accelerator = GPU T4 x2**. Internet not needed. ~1-2 h for 2000 iterations.
 """)
-code("%%writefile bnn_rl.py\n" + open(os.path.join(ROOT, "research", "bnn_rl.py"), encoding="utf-8").read())
+code("%%writefile bnn_rl.py\n" + open(os.path.join(ROOT, "experiments", "bnn_rl", "bnn_rl.py"), encoding="utf-8").read())
 code("""
 ITERS = 2000
 import subprocess, time, torch

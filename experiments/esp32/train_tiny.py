@@ -15,7 +15,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)   # repo layout or flat (Kaggle)
+sys.path.insert(0, os.path.join(HERE, "..", "..", "tools")); sys.path.insert(0, HERE)   # repo layout or flat (Kaggle)
 import lb_core as lb
 
 SEP = 2   # byte 0x02 marks the boundary between stories

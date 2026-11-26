@@ -24,9 +24,9 @@ small enough for an ESP32-C6), but trained on the **full TinyStories set** with 
 2. LittleBit conversion (Dual-SVID, residual, SmoothSign) + distillation from step 1
 
 Settings: **Accelerator = GPU T4** (one is enough), **Internet = On**. About 30-45 min.
-Download **`lb_2.0.pt`** (~12 MB) from the Output panel and put it in `D:\\Purana.cpp\\tiny\\`.
+Download **`lb_2.0.pt`** (~12 MB) from the Output panel and put it in `D:\\Purana.cpp\\experiments\\esp32\\`.
 """)
-for src, dst in [("lb_core.py", "lb_core.py"), ("tiny/train_tiny.py", "train_tiny.py")]:
+for src, dst in [("tools/lb_core.py", "lb_core.py"), ("experiments/esp32/train_tiny.py", "train_tiny.py")]:
     code(f"%%writefile {dst}\n" + open(os.path.join(ROOT, src), encoding="utf-8").read())
 code("""
 !wget -q -nc https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-train.txt

@@ -13,8 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 EMBED = [("tools/prna.py", "prna.py"), ("tools/add_merges.py", "add_merges.py"),
          ("tools/export_official.py", "export_official.py"),
-         ("tools/purana_ref.py", "purana_ref.py"), ("kaggle/littlebit_t4_train.py", "littlebit_t4_train.py"),
-         ("kaggle/eval_t4.py", "eval_t4.py")]
+         ("tools/purana_ref.py", "purana_ref.py"), ("training/littlebit_t4_train.py", "littlebit_t4_train.py"),
+         ("training/eval_t4.py", "eval_t4.py")]
 
 # The "Could not find cuda drivers ... GPU will not be used" line comes from TensorFlow, which Kaggle
 # preinstalls and transformers imports if it finds it. PyTorch is unaffected. USE_TF=0 stops the import.

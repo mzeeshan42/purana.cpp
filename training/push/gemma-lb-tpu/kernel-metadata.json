@@ -1,0 +1,14 @@
+{
+ "id": "zeeshan6009/gemma-lb-tpu",
+ "title": "gemma-lb-tpu",
+ "code_file": "gemma_lb_tpu.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_tpu": true,
+ "enable_internet": true,
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "competition_sources": []
+}

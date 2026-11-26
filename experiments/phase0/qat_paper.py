@@ -13,9 +13,10 @@ usage: python qat_paper.py --tag NAME [--bpw 1.0] [--steps 500] [--lr 2.4e-4] [-
                            [--lam 10] [--residual 1|0] [--warmup 0.02]
 Appends one JSON line per run to phase0_results.jsonl.
 """
-import argparse, json, math, os, time
+import argparse, json, math, os, sys, time
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 import lb_core as lb
 
 ap = argparse.ArgumentParser()

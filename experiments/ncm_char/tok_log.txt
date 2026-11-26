@@ -1,0 +1,19 @@
+﻿[tok] 0.89M params, 1500 steps, batch 32
+[tok] step 1/1500 recon 4.442 vq 0.2900 codes used 301/512 | 0.467s/step
+[tok] step 10/1500 recon 4.075 vq 0.2856 codes used 423/512 | 0.441s/step
+[tok] step 30/1500 recon 3.127 vq 0.2993 codes used 458/512 | 0.419s/step
+[tok] step 100/1500 recon 0.757 vq 0.2217 codes used 512/512 | 0.522s/step
+[tok] step 200/1500 recon 0.212 vq 0.1889 codes used 492/512 | 0.555s/step
+[tok] step 300/1500 recon 0.039 vq 0.1432 codes used 437/512 | 0.491s/step
+[tok] step 400/1500 recon 0.019 vq 0.1127 codes used 461/512 | 0.487s/step
+[tok] step 500/1500 recon 0.014 vq 0.0964 codes used 504/512 | 0.487s/step
+[tok] step 600/1500 recon 0.007 vq 0.0875 codes used 509/512 | 0.487s/step
+[tok] step 700/1500 recon 0.006 vq 0.0804 codes used 510/512 | 0.486s/step
+[tok] step 800/1500 recon 0.005 vq 0.0757 codes used 510/512 | 0.484s/step
+[tok] step 900/1500 recon 0.003 vq 0.0711 codes used 512/512 | 0.483s/step
+[tok] step 1000/1500 recon 0.005 vq 0.0685 codes used 512/512 | 0.482s/step
+[tok] step 1100/1500 recon 0.005 vq 0.0659 codes used 512/512 | 0.481s/step
+[tok] step 1200/1500 recon 0.002 vq 0.0627 codes used 512/512 | 0.482s/step
+[tok] step 1300/1500 recon 0.001 vq 0.0613 codes used 512/512 | 0.486s/step
+[tok] step 1400/1500 recon 0.001 vq 0.0619 codes used 512/512 | 0.486s/step
+[tok] step 1500/1500 recon 0.001 vq 0.0612 codes used 512/512 | 0.492s/step

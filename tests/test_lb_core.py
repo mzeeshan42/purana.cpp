@@ -3,6 +3,8 @@ Checks lb_core.py against numbers printed in the paper (arXiv 2506.13771v5) and 
 run: python test_lb_core.py
 """
 import torch
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import lb_core as lb
 
 ok = True

@@ -1,0 +1,24 @@
+﻿[ar] 1.83M params, 2000 steps, batch 32
+[ar] step 1/2000 loss 4.501 = 6.494 bits/char | 0.561s/step
+[ar] step 10/2000 loss 4.320 = 6.232 bits/char | 0.560s/step
+[ar] step 30/2000 loss 3.285 = 4.740 bits/char | 0.533s/step
+[ar] step 100/2000 loss 2.433 = 3.510 bits/char | 0.516s/step
+[ar] step 200/2000 loss 2.247 = 3.242 bits/char | 0.504s/step
+[ar] step 300/2000 loss 1.881 = 2.713 bits/char | 0.504s/step
+[ar] step 400/2000 loss 1.670 = 2.409 bits/char | 0.513s/step
+[ar] step 500/2000 loss 1.517 = 2.188 bits/char | 0.507s/step
+[ar] step 600/2000 loss 1.369 = 1.975 bits/char | 0.504s/step
+[ar] step 700/2000 loss 1.334 = 1.924 bits/char | 0.500s/step
+[ar] step 800/2000 loss 1.250 = 1.803 bits/char | 0.496s/step
+[ar] step 900/2000 loss 1.292 = 1.864 bits/char | 0.494s/step
+[ar] step 1000/2000 loss 1.222 = 1.763 bits/char | 0.493s/step
+[ar] step 1100/2000 loss 1.227 = 1.770 bits/char | 0.492s/step
+[ar] step 1200/2000 loss 1.213 = 1.751 bits/char | 0.490s/step
+[ar] step 1300/2000 loss 1.125 = 1.623 bits/char | 0.488s/step
+[ar] step 1400/2000 loss 1.142 = 1.648 bits/char | 0.487s/step
+[ar] step 1500/2000 loss 1.101 = 1.588 bits/char | 0.490s/step
+[ar] step 1600/2000 loss 1.053 = 1.520 bits/char | 0.492s/step
+[ar] step 1700/2000 loss 1.090 = 1.573 bits/char | 0.494s/step
+[ar] step 1800/2000 loss 1.125 = 1.623 bits/char | 0.495s/step
+[ar] step 1900/2000 loss 1.053 = 1.520 bits/char | 0.495s/step
+[ar] step 2000/2000 loss 1.114 = 1.607 bits/char | 0.495s/step

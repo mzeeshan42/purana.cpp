@@ -1,13 +1,14 @@
-# model weights, checkpoints and datasets (too big for git; rebuild with tools/ and kaggle/)
+# model weights, checkpoints and datasets (too big for git; rebuild with tools/ and training/)
 models/
 data/
-kaggle/runs/
+training/runs/
 *.prna
 *.lbit
 *.pt
 *.safetensors
 *.gguf
 *.npy
+*.npz
 *.zip
 *.bin
 !eval_tokens.bin
