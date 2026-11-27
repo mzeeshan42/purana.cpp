@@ -5,6 +5,8 @@
 //                gemma4 (Gemma 4 E2B text decoder: RMSNorm, 1 KV head, sliding + global attention, KV sharing,
 //                        GeGLU, per-layer embeddings (table stays in the mapped file, one row per token on the CPU),
 //                        soft-capped tied head; chat template built in)
+//                qwen3  (Qwen3: RMSNorm, q/k head norms, grouped-query attention, SwiGLU, tied head; byte-level BPE
+//                        with the Qwen2 pre-tokenizer; chat template with thinking off)
 // LittleBit weights stay PACKED (32 signs per uint); kernels add or subtract activations according to each bit,
 // they never rebuild a weight matrix.
 //
@@ -165,6 +167,7 @@ __kernel void lb_rank(__global const uint* Vp, __global const float* x,
 // mode 0: y = out   1: y += out (residual)   2: y = relu(out)
 //      3: y[i] = gelu(out_module0[i]) * out_module1[i]   (gate | up -> GeGLU, launch dout/2 threads)
 //      4: y[i] = gelu(out[i]) * aux[aoff + i]
+//      5: y[i] = silu(out_module0[i]) * out_module1[i]   (gate | up -> SwiGLU, launch dout/2 threads)
 inline float lb_one(__global const uint* U, __global const float* t, __global const float* H,
                     __global const int* pmeta, __global const int* mmeta, __global const int* mstart,
                     __global const float* bias, int i) {
@@ -187,9 +190,11 @@ __kernel void lb_out(__global const uint* U, __global const float* t, __global c
                      __global const int* pmeta, __global const int* mmeta, __global const int* mstart, int nm,
                      __global const float* bias, __global float* y, int mode, __global const float* aux, int aoff) {
     const int i = get_global_id(0);
-    if (mode == 3) {
-        if (i < mstart[1]) y[i] = gelu_tanh(lb_one(U, t, H, pmeta, mmeta, mstart, bias, i)) *
-                                  lb_one(U, t, H, pmeta, mmeta, mstart, bias, mstart[1] + i);
+    if (mode == 3 || mode == 5) {                      // [gate | up]: GeGLU (3) or SwiGLU (5)
+        if (i < mstart[1]) {
+            const float gt = lb_one(U, t, H, pmeta, mmeta, mstart, bias, i);
+            y[i] = (mode == 3 ? gelu_tanh(gt) : gt / (1.0f + exp(-gt))) * lb_one(U, t, H, pmeta, mmeta, mstart, bias, mstart[1] + i);
+        }
         return;
     }
     if (i >= mstart[nm]) return;
@@ -560,6 +565,174 @@ __kernel void attn_mq(__global const float* q, KV* Kc, KV* Vc, __global float* p
     }
     if (lid < nh) { pm[lid * nch + c] = hm[lid]; ps[lid * nch + c] = hsum[lid]; }
 }
+
+// ---- Qwen3 (grouped-query attention, nkv KV heads with their own cache rows)
+// after the qkv projection, one 64-thread workgroup per row of buf = [q heads | k heads | v heads]:
+//   q: rmsnorm * qn, RoPE (in place)   k: rmsnorm * kn, RoPE -> K cache of its head   v: as is -> V cache
+__kernel void qkv_post_gqa(__global float* buf, __global const float* qn, __global const float* kn, int nh, int nkv,
+                           int hd, __global const float* inv, int pos, float eps, KV* Kc, KV* Vc) {
+    __local float red[64];
+    const int g = get_group_id(0), h2 = hd / 2;
+    __global float* x = buf + g * hd;
+    const int isq = g < nh, isk = !isq && g < nh + nkv;
+    const float r = (isq || isk) ? rms_inv(x, hd, eps, red) : 1.0f;
+    __global const float* w = isq ? qn : kn;
+    const size_t kvo = (size_t)(isk ? g - nh : g - nh - nkv) * MAXT * hd + (size_t)pos * hd;
+    for (int d = get_local_id(0); d < h2; d += 64) {
+        float a = x[d], b = x[d + h2];
+        if (isq || isk) {
+            a *= r * w[d]; b *= r * w[d + h2];
+            const float ang = (float)pos * inv[d], c = cos(ang), s = sin(ang);
+            const float a2 = a * c - b * s, b2 = b * c + a * s; a = a2; b = b2;
+        }
+        if (isq) { x[d] = a; x[d + h2] = b; }
+        else if (isk) { KV_ST(a, kvo + d, Kc); KV_ST(b, kvo + d + h2, Kc); }
+        else { KV_ST(a, kvo + d, Vc); KV_ST(b, kvo + d + h2, Vc); }
+    }
+}
+// split-K attention, grouped: workgroup (kv head kh, chunk c) handles the nh query heads of kv head kh over
+// positions [c*64, c*64+64) (causal, all positions 0..pos). Partials per global head kh*nh + h for attn_combine.
+__kernel void attn_gqa(__global const float* qall, KV* Kall, KV* Vall, __global float* pm, __global float* ps,
+                       __global float* po, int pos, int HD, int nh, int nch, float scale) {
+    __local float qs[AH * 512];
+    __local float sc[AH][64];
+    __local float part[4][AH][64];
+    __local float hm[AH], hsum[AH];
+    const int kh = get_group_id(0) / nch, c = get_group_id(0) % nch, lid = get_local_id(0), base = c * 64;
+    __global const float* q = qall + (size_t)kh * nh * HD;
+    KV* Kc = Kall + (size_t)kh * MAXT * HD; KV* Vc = Vall + (size_t)kh * MAXT * HD;
+    for (int i = lid; i < nh * HD; i += 256) qs[i] = q[i] * scale;
+    barrier(CLK_LOCAL_MEM_FENCE);
+    {
+        const int j = lid & 63, qd = lid >> 6, s = base + j;
+        float acc[AH];
+        for (int h = 0; h < AH; h++) acc[h] = 0.0f;
+        if (s <= pos) {
+            KV* kr = Kc + (size_t)s * HD;
+            const int d0 = qd * (HD / 4), d1 = d0 + HD / 4;
+            for (int d = d0; d < d1; d += 4) {
+                const float4 k = KV_LD4(kr + d);
+                for (int h = 0; h < AH; h++) if (h < nh) acc[h] += dot(vload4(0, qs + h * HD + d), k);
+            }
+        }
+        for (int h = 0; h < AH; h++) part[qd][h][j] = acc[h];
+    }
+    barrier(CLK_LOCAL_MEM_FENCE);
+    for (int idx = lid; idx < AH * 64; idx += 256) {
+        const int h = idx >> 6, j = idx & 63, s = base + j;
+        sc[h][j] = (h < nh && s <= pos) ? (part[0][h][j] + part[1][h][j]) + (part[2][h][j] + part[3][h][j]) : -1e30f;
+    }
+    barrier(CLK_LOCAL_MEM_FENCE);
+    {
+        const int h = lid >> 5, l = lid & 31;
+        __local float* r = &part[0][0][0];
+        r[lid] = fmax(sc[h][l], sc[h][l + 32]); barrier(CLK_LOCAL_MEM_FENCE);
+        for (int k = 16; k > 0; k >>= 1) { if (l < k) r[lid] = fmax(r[lid], r[lid + k]); barrier(CLK_LOCAL_MEM_FENCE); }
+        const float m = r[h * 32]; barrier(CLK_LOCAL_MEM_FENCE);
+        const float e0 = sc[h][l] > -1e29f ? exp(sc[h][l] - m) : 0.0f, e1 = sc[h][l + 32] > -1e29f ? exp(sc[h][l + 32] - m) : 0.0f;
+        sc[h][l] = e0; sc[h][l + 32] = e1;
+        r[lid] = e0 + e1; barrier(CLK_LOCAL_MEM_FENCE);
+        for (int k = 16; k > 0; k >>= 1) { if (l < k) r[lid] += r[lid + k]; barrier(CLK_LOCAL_MEM_FENCE); }
+        if (l == 0 && h < nh) { hm[h] = m; hsum[h] = r[lid]; }
+        barrier(CLK_LOCAL_MEM_FENCE);
+    }
+    const int j1 = min(64, pos + 1 - base);
+    for (int d = lid; d < HD; d += 256) {
+        float o[AH];
+        for (int h = 0; h < AH; h++) o[h] = 0.0f;
+        for (int j = 0; j < j1; j++) {
+            const float v = KV_LD((size_t)(base + j) * HD + d, Vc);
+            for (int h = 0; h < AH; h++) o[h] += sc[h][j] * v;
+        }
+        for (int h = 0; h < nh; h++) po[((size_t)(kh * nh + h) * nch + c) * HD + d] = o[h];
+    }
+    if (lid < nh) { pm[(kh * nh + lid) * nch + c] = hm[lid]; ps[(kh * nh + lid) * nch + c] = hsum[lid]; }
+}
+
+// tiled version, sized at build time for the model: GQ query heads per KV head, head dim GHD (both from the
+// program options). Workgroup (kv head kh, chunk c) walks tpw tiles of 64 positions with an online softmax, so
+// there are few workgroups and few partials. 256 threads: scores = 4 threads per position (GHD/4 dims each),
+// output = thread (d, half) over every other position of the tile, accumulators kept in registers.
+#ifndef GQ
+  #define GQ 1
+#endif
+#ifndef GHD
+  #define GHD 64
+#endif
+__kernel void attn_gqa_t(__global const float* qall, KV* Kall, KV* Vall, __global float* pm, __global float* ps,
+                         __global float* po, int pos, int nch, int tpw, float scale) {
+    __local float qs[GQ * GHD];
+    __local float part[4][GQ][64];
+    __local float sc[GQ][64];
+    __local float tm[GQ], alpha[GQ], runM[GQ], runS[GQ];
+    __local float ored[GQ][GHD];
+    const int kh = get_group_id(0) / nch, c = get_group_id(0) % nch, lid = get_local_id(0);
+    __global const float* q = qall + (size_t)kh * GQ * GHD;
+    KV* Kc = Kall + (size_t)kh * MAXT * GHD; KV* Vc = Vall + (size_t)kh * MAXT * GHD;
+    for (int i = lid; i < GQ * GHD; i += 256) qs[i] = q[i] * scale;
+    if (lid < GQ) { runM[lid] = -1e30f; runS[lid] = 0.0f; }
+    const int d = lid % GHD, jh = lid / GHD, NJ = 256 / GHD;         // output role: dim d, every NJ-th position
+    float o[GQ];
+    for (int h = 0; h < GQ; h++) o[h] = 0.0f;
+    barrier(CLK_LOCAL_MEM_FENCE);
+    const int t0 = c * tpw;
+    for (int t = t0; t < t0 + tpw; t++) {
+        const int base = t * 64;
+        if (base > pos) break;
+        {   // scores: position j, quarter qd of the head dim
+            const int j = lid & 63, qd = lid >> 6, s = base + j;
+            float acc[GQ];
+            for (int h = 0; h < GQ; h++) acc[h] = 0.0f;
+            if (s <= pos) {
+                KV* kr = Kc + (size_t)s * GHD + qd * (GHD / 4);
+                for (int e = 0; e < GHD / 4; e += 4) {
+                    const float4 k = KV_LD4(kr + e);
+                    for (int h = 0; h < GQ; h++) acc[h] += dot(vload4(0, qs + h * GHD + qd * (GHD / 4) + e), k);
+                }
+            }
+            for (int h = 0; h < GQ; h++) part[qd][h][j] = acc[h];
+        }
+        barrier(CLK_LOCAL_MEM_FENCE);
+        if (lid < GQ * 64) {
+            const int h = lid >> 6, j = lid & 63;
+            sc[h][j] = base + j <= pos ? (part[0][h][j] + part[1][h][j]) + (part[2][h][j] + part[3][h][j]) : -1e30f;
+        }
+        barrier(CLK_LOCAL_MEM_FENCE);
+        if (lid < GQ) {                                   // tile max, new running max, rescale factor
+            float m = sc[lid][0];
+            for (int j = 1; j < 64; j++) m = fmax(m, sc[lid][j]);
+            const float M = fmax(runM[lid], m);
+            alpha[lid] = exp(runM[lid] - M); runM[lid] = M; tm[lid] = M;
+        }
+        barrier(CLK_LOCAL_MEM_FENCE);
+        if (lid < GQ * 64) {
+            const int h = lid >> 6, j = lid & 63;
+            sc[h][j] = sc[h][j] > -1e29f ? exp(sc[h][j] - tm[h]) : 0.0f;
+        }
+        barrier(CLK_LOCAL_MEM_FENCE);
+        if (lid < GQ) {
+            float s = 0.0f;
+            for (int j = 0; j < 64; j++) s += sc[lid][j];
+            runS[lid] = runS[lid] * alpha[lid] + s;
+        }
+        const int jn = min(64, pos + 1 - base);
+        for (int h = 0; h < GQ; h++) o[h] *= alpha[h];
+        for (int j = jh; j < jn; j += NJ) {
+            const float v = KV_LD((size_t)(base + j) * GHD + d, Vc);
+            for (int h = 0; h < GQ; h++) o[h] += sc[h][j] * v;
+        }
+        barrier(CLK_LOCAL_MEM_FENCE);
+    }
+    for (int r = 0; r < NJ; r++) {                        // sum the NJ partial outputs of each dim
+        if (jh == r) for (int h = 0; h < GQ; h++) ored[h][d] = (r ? ored[h][d] : 0.0f) + o[h];
+        barrier(CLK_LOCAL_MEM_FENCE);
+    }
+    for (int i = lid; i < GQ * GHD; i += 256) {
+        const int h = i / GHD, dd = i % GHD;
+        po[((size_t)(kh * GQ + h) * nch + c) * GHD + dd] = ored[h][dd];
+    }
+    if (lid < GQ) { pm[(kh * GQ + lid) * nch + c] = runM[lid]; ps[(kh * GQ + lid) * nch + c] = runS[lid]; }
+}
 )CLC";
 
 // ------------------------------------------------------------------ GPU helpers
@@ -590,6 +763,8 @@ static size_t up(size_t n, size_t m) { return (n + m - 1) / m * m; }
 static cl_kernel K_rank, K_out, K_head, K_embed, K_nll, K_apart, K_acomb, K_ln;
 static cl_kernel K_rms, K_rmsadd, K_hnr, K_kvs, K_ag4, K_gm, K_gmp, K_plemix, K_embs, K_cap;   // gemma4
 static cl_kernel K_ran, K_rms256, K_qkvp, K_amq;                                                  // gemma4, fused
+static cl_kernel K_qkvg, K_agqa, K_agt;                                                            // qwen3
+static cl_uint NCU = 8;                                                                            // GPU compute units
 static void run_head_any(int qt, cl_mem E16, cl_mem E8, cl_mem E4, cl_mem ES, cl_mem x, cl_mem y, int V, float cap) {
     run(K_head, up(V, 32 * 4) / 32 / 4 * 256, 256, qt, E16, E8, E4, ES, x, y, V, cap);
 }
@@ -736,7 +911,7 @@ struct LBGroup {
         run(K_rank, (size_t)R / 4 * 64, 64, Vp, x, G, L, goff, tidx, t, din / 32);
         // without aux, bind another read-only buffer: binding y twice (as output and as const input) makes the Vega
         // (gfx902) compiler produce wrong results
-        run(K_out, up(mode == 3 ? dout / 2 : dout, 64), 64, U, t, H, pmeta, mmeta, mstart, nm, bias, y, mode, aux ? aux : t, aoff);
+        run(K_out, up(mode == 3 || mode == 5 ? dout / 2 : dout, 64), 64, U, t, H, pmeta, mmeta, mstart, nm, bias, y, mode, aux ? aux : t, aoff);
     }
 };
 
@@ -996,6 +1171,79 @@ struct Gemma4 : Model {
         }
         run_head_any(qt, E16, E8, E4, ES, a, logits, V, cap);                              // soft-capped
         if (++pending >= SLOTS / 2) { CK(clFinish(Q)); pending = 0; }   // host rows of a slot stay valid until used
+    }
+};
+
+// ------------------------------------------------------------------ Qwen3 model
+// pre-norm decoder: RMSNorm, q/k RMSNorm per head + RoPE (rotate-half), grouped-query attention (nkv KV heads),
+// SwiGLU MLP, tied head. 13 GPU jobs per layer.
+struct Qwen3 : Model {
+    int NL, D, NH, NKV, HD, FF; float eps, scale;
+    struct Layer { LBGroup qkv, o, gu, down; cl_mem an, fn, qn, kn, K, Vc; };
+    std::vector<Layer> layers;
+    cl_mem E16, E8, E4, ES, inv, onorm, x, a, qkvb, att, ffb, pm, ps, po;
+
+    Qwen3(const Prna& M, int qtype, bool kv_half) {
+        qt = qtype;
+        NL = (int)M.i("qwen3.n_layer"); D = (int)M.i("qwen3.n_embd"); NH = (int)M.i("qwen3.n_head");
+        NKV = (int)M.i("qwen3.n_kv_head"); HD = (int)M.i("qwen3.head_dim"); FF = (int)M.i("qwen3.n_ff");
+        eps = (float)M.f("qwen3.rms_eps"); scale = 1.0f / sqrtf((float)HD);
+        if (NH % NKV || NH / NKV > 8 || HD > 512 || HD % 64) die("unsupported Qwen3 head layout");
+        Table tb = load_table(M, "tok_embd", qt);
+        E16 = tb.E16; E8 = tb.E8; E4 = tb.E4; ES = tb.ES; head_bytes = tb.bytes; V = tb.V;
+        inv = buf(M.vec<float>("rope.inv", F32)); onorm = buf(M.vec<float>("out_norm", F32));
+        layers.resize(NL);
+        for (int i = 0; i < NL; i++) {
+            Layer& L = layers[i]; const std::string b = "blk." + std::to_string(i) + ".";
+            L.qkv.load(M, {b + "q", b + "k", b + "v"}); L.o.load(M, {b + "o"});
+            L.gu.load(M, {b + "gate", b + "up"}); L.down.load(M, {b + "down"});
+            if (L.qkv.din != D || L.qkv.dout != (NH + 2 * NKV) * HD || L.o.din != NH * HD || L.gu.dout != 2 * FF ||
+                L.down.din != FF || L.down.dout != D) die("unexpected shapes in " + b);
+            lb_bytes += L.qkv.bytes + L.o.bytes + L.gu.bytes + L.down.bytes;
+            L.an = buf(M.vec<float>(b + "attn_norm", F32)); L.fn = buf(M.vec<float>(b + "ffn_norm", F32));
+            L.qn = buf(M.vec<float>(b + "q_norm", F32)); L.kn = buf(M.vec<float>(b + "k_norm", F32));
+            const size_t kvb = (size_t)NKV * MAXT * HD * (kv_half ? 2 : 4);
+            L.K = buf(kvb); L.Vc = buf(kvb); kv_bytes += 2 * kvb;
+        }
+        x = buf(D * 4); a = buf(D * 4); qkvb = buf((size_t)(NH + 2 * NKV) * HD * 4); att = buf((size_t)NH * HD * 4);
+        ffb = buf((size_t)FF * 4);
+        logits = buf((size_t)V * 4); nllb = buf((size_t)MAXT * 4); host_logits.resize(V);
+        const size_t nchmax = (MAXT + 63) / 64;
+        pm = buf(NH * nchmax * 4); ps = buf(NH * nchmax * 4); po = buf(NH * nchmax * HD * 4);
+    }
+    int launches() const override { return 3 + NL * 13; }
+    // positions 0..p of every head -> att. Work split: tpw tiles of 64 positions per workgroup, about 4 workgroups
+    // per compute unit (PURANA_TPW overrides), then the chunk partials are merged.
+    void attention(Layer& L, int p) {
+        const int ntiles = p / 64 + 1;
+        static const int tpw_env = getenv("PURANA_TPW") ? atoi(getenv("PURANA_TPW")) : 0;
+        const int tpw = tpw_env > 0 ? tpw_env : std::max(1, (int)((ntiles * NKV + 4 * NCU - 1) / (4 * NCU)));
+        const int nch = (ntiles + tpw - 1) / tpw;
+        run(K_agt, (size_t)NKV * nch * 256, 256, qkvb, L.K, L.Vc, pm, ps, po, p, nch, tpw, scale);
+        run(K_acomb, (size_t)NH * 64, 64, pm, ps, po, att, HD, nch);
+    }
+    std::string describe() const override {
+        char s[256];
+        snprintf(s, sizeof s, "qwen3 %d layers, d=%d, heads=%d (kv %d) x %d, ff=%d, vocab=%d", NL, D, NH, NKV, HD, FF, V);
+        return s;
+    }
+    void step(int token, int p) override {
+        if (p >= MAXT) die("sequence longer than the context");
+        if (token < 0 || token >= V) die("token id out of range");
+        run(K_embs, up(D, 64), 64, qt, E16, E8, E4, ES, token, 1.0f, x);
+        run(K_rms256, 256, 256, x, layers[0].an, a, D, eps);
+        for (int i = 0; i < NL; i++) {
+            Layer& L = layers[i];
+            L.qkv(a, qkvb, 0);
+            run(K_qkvg, (size_t)(NH + 2 * NKV) * 64, 64, qkvb, L.qn, L.kn, NH, NKV, HD, inv, p, eps, L.K, L.Vc);
+            attention(L, p);
+            L.o(att, x, 1);                                                                 // x += o(att)
+            run(K_rms256, 256, 256, x, L.fn, a, D, eps);
+            L.gu(a, ffb, 5);                                                                // silu(gate) * up
+            L.down(ffb, x, 1);                                                              // x += down(.)
+            run(K_rms256, 256, 256, x, i + 1 < NL ? layers[i + 1].an : onorm, a, D, eps);
+        }
+        run_head_any(qt, E16, E8, E4, ES, a, logits, V, 0.0f);
     }
 };
 
@@ -1447,6 +1695,7 @@ struct Tokenizer : Tok {
             if (!tok.back().empty() && !id.count(tok.back())) id[tok.back()] = (int)i;
         }
         bos = (int)M.ints.at("tokenizer.bos_id"); eos = (int)M.ints.at("tokenizer.eos_id"); ok = true;
+        qwen = M.strs.count("tokenizer.pre") && M.strs.at("tokenizer.pre") == "qwen2";
         for (const char* s : {"<s>", "</s>", "<pad>", "<unk>"}) id.erase(s);   // never produced from text
         if (M.has("tokenizer.merges")) {
             const Tensor& mt = M.get("tokenizer.merges", I32); const int32_t* mp = (const int32_t*)mt.data;
@@ -1490,6 +1739,47 @@ struct Tokenizer : Tok {
         }
         return out;
     }
+    // Qwen2/3 pre-tokenizer, the regex alternatives tried in order at each position:
+    //  (?i:'s|'t|'re|'ve|'m|'ll|'d) | [^\r\n\p{L}\p{N}]?\p{L}+ | \p{N} | ?[^\s\p{L}\p{N}]+[\r\n]* | \s*[\r\n]+ | \s+(?!\S) | \s+
+    static std::vector<std::string> pretok_qwen(const std::string& s) {
+        std::vector<std::string> out; size_t i = 0; const size_t n = s.size();
+        auto L = [&](size_t k) { return k < n && cls((unsigned char)s[k]) == 1; };
+        auto N = [&](size_t k) { return k < n && cls((unsigned char)s[k]) == 2; };
+        auto S = [&](size_t k) { return k < n && cls((unsigned char)s[k]) == 3; };
+        auto NL = [&](size_t k) { return k < n && (s[k] == '\r' || s[k] == '\n'); };
+        while (i < n) {
+            if (s[i] == '\'') {
+                bool hit = false;
+                for (const char* c : {"'s", "'t", "'re", "'ve", "'m", "'ll", "'d"}) {
+                    const size_t len = strlen(c); bool eq = i + len <= n;
+                    for (size_t k = 1; eq && k < len; k++) eq = tolower((unsigned char)s[i + k]) == c[k];
+                    if (eq) { out.push_back(s.substr(i, len)); i += len; hit = true; break; }
+                }
+                if (hit) continue;
+            }
+            size_t j = i;
+            if (L(i) || (!NL(i) && !N(i) && L(i + 1))) {                  // optional one non-letter, then letters
+                j = L(i) ? i : i + 1;
+                while (L(j)) j++;
+                out.push_back(s.substr(i, j - i)); i = j; continue;
+            }
+            if (N(i)) { out.push_back(s.substr(i, 1)); i++; continue; }   // one digit
+            j = i + (s[i] == ' ' ? 1 : 0);
+            if (j < n && !S(j) && !L(j) && !N(j)) {                       // ' ?' + punctuation run + newlines
+                while (j < n && !S(j) && !L(j) && !N(j)) j++;
+                while (NL(j)) j++;
+                out.push_back(s.substr(i, j - i)); i = j; continue;
+            }
+            j = i; while (S(j)) j++;                                       // whitespace run [i, j)
+            size_t last_nl = std::string::npos;
+            for (size_t k = i; k < j; k++) if (NL(k)) last_nl = k;
+            if (last_nl != std::string::npos) { out.push_back(s.substr(i, last_nl + 1 - i)); i = last_nl + 1; continue; }
+            if (j == n || j - i == 1) { out.push_back(s.substr(i, j - i)); i = j; continue; }
+            out.push_back(s.substr(i, j - 1 - i)); i = j - 1;              // \s+(?!\S): leave one for the next word
+        }
+        return out;
+    }
+    bool qwen = false;
     std::vector<int> encode_word(const std::string& w) const {
         std::vector<int> parts;
         for (char c : w) { auto it = id.find(std::string(1, c)); parts.push_back(it == id.end() ? 3 : it->second); }
@@ -1507,7 +1797,7 @@ struct Tokenizer : Tok {
     std::vector<int> encode(const std::string& s) const override {
         if (rank.empty()) die("model file has no BPE merges (run tools/add_merges.py)");
         std::vector<int> r;
-        for (auto& w : pretok(s)) { auto e = encode_word(w); r.insert(r.end(), e.begin(), e.end()); }
+        for (auto& w : qwen ? pretok_qwen(s) : pretok(s)) { auto e = encode_word(w); r.insert(r.end(), e.begin(), e.end()); }
         return r;
     }
 };
@@ -1610,18 +1900,28 @@ int main(int argc, char** argv) {
     double t0 = now();
     Prna M(argv[1]);
     const std::string arch = M.strs["general.arch"];
-    if (arch != "opt" && arch != "gemma4") die("architecture '" + arch + "' not supported yet");
-    const bool g4 = arch == "gemma4";
+    if (arch != "opt" && arch != "gemma4" && arch != "qwen3") die("architecture '" + arch + "' not supported yet");
+    const bool g4 = arch == "gemma4", qw = arch == "qwen3", chatmodel = g4 || qw;
     std::unique_ptr<Tok> tkp;
     if (g4) tkp.reset(new SpmTokenizer(M)); else tkp.reset(new Tokenizer(M));
     Tok& tk = *tkp;
-    const int eot = g4 ? (int)M.i("tokenizer.eot_id") : -1;          // end of a chat turn
-    const int turn_open = g4 ? (int)M.i("tokenizer.id.<|turn>") : -1;
-    auto g4_user_turn = [&](const std::string& u) {                  // <|turn>user\nU<turn|>\n<|turn>model\n
-        std::vector<int> r{turn_open};
-        for (auto& part : {tk.encode("user\n" + u), std::vector<int>{eot}, tk.encode("\n"), std::vector<int>{turn_open},
-                           tk.encode("model\n")})
-            r.insert(r.end(), part.begin(), part.end());
+    const int eot = chatmodel ? (int)M.i("tokenizer.eot_id") : -1;   // end of a chat turn
+    auto sid = [&](const std::string& name) { return (int)M.i("tokenizer.id." + name); };
+    auto user_turn = [&](const std::string& u) {
+        std::vector<int> r;
+        auto add = [&](const std::vector<int>& v) { r.insert(r.end(), v.begin(), v.end()); };
+        if (g4) {                                // <|turn>user\nU<turn|>\n<|turn>model\n
+            const int open = sid("<|turn>");
+            r.push_back(open); add(tk.encode("user\n" + u)); r.push_back(eot); add(tk.encode("\n"));
+            r.push_back(open); add(tk.encode("model\n"));
+        } else {                                 // <|im_start|>user\nU<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n
+            const int open = sid("<|im_start|>");
+            r.push_back(open); add(tk.encode("user\n" + u)); r.push_back(eot); add(tk.encode("\n"));
+            r.push_back(open); add(tk.encode("assistant\n"));
+            if (M.ints.count("tokenizer.id.<think>")) {   // thinking off, as enable_thinking=False
+                r.push_back(sid("<think>")); add(tk.encode("\n\n")); r.push_back(sid("</think>")); add(tk.encode("\n\n"));
+            }
+        }
         return r;
     };
 
@@ -1667,6 +1967,7 @@ int main(int argc, char** argv) {
 
         CTX = clCreateContext(nullptr, 1, &DEV, nullptr, nullptr, &e); CK(e);
         Q = clCreateCommandQueue(CTX, DEV, 0, &e); CK(e);
+        clGetDeviceInfo(DEV, 0x1002 /* CL_DEVICE_MAX_COMPUTE_UNITS */, sizeof(NCU), &NCU, nullptr);
     }
     const std::string hs = get("--head", cpu ? "q4" : "q8"), kvs = get("--kv", "f16");
     const int qt = hs == "f16" ? 0 : hs == "q8" ? 1 : hs == "q4" ? 2 : -1;
@@ -1676,7 +1977,9 @@ int main(int argc, char** argv) {
     if (opt.count("--ctx")) MAXT = std::min<int>((int)M.i(arch + ".n_ctx"), std::max(2, atoi(opt["--ctx"].c_str())));
     if (!cpu) {
         const std::string bopt = "-DMAXT=" + std::to_string(MAXT) + " -DNE=" + std::to_string(M.i(arch + ".n_embd")) +
-                                 " -DKVH=" + (kvs == "f16" ? "1" : "0");
+                                 " -DKVH=" + (kvs == "f16" ? "1" : "0") +
+                                 (qw ? " -DGQ=" + std::to_string(M.i("qwen3.n_head") / M.i("qwen3.n_kv_head")) +
+                                       " -DGHD=" + std::to_string(M.i("qwen3.head_dim")) : std::string());
         const char* srcs[2] = {KSRC, KSRC_G4};
         cl_program prog = clCreateProgramWithSource(CTX, 2, srcs, nullptr, &e); CK(e);
         if (clBuildProgram(prog, 1, &DEV, bopt.c_str(), nullptr, nullptr) != 0) {
@@ -1690,11 +1993,14 @@ int main(int argc, char** argv) {
         K_ag4 = mk("attn_g4"); K_gm = mk("gelu_mul"); K_gmp = mk("gelu_mul_ple"); K_plemix = mk("ple_mix");
         K_embs = mk("embed_scaled"); K_cap = mk("softcap");
         K_ran = mk("rms_add_norm"); K_rms256 = mk("rmsnorm256"); K_qkvp = mk("qkv_post"); K_amq = mk("attn_mq");
+        K_qkvg = mk("qkv_post_gqa"); K_agqa = mk("attn_gqa"); K_agt = mk("attn_gqa_t");
     }
 
     std::unique_ptr<Model> mp;
     if (cpu) mp.reset(new Gemma4CPU(M, qt, nthreads));
-    else if (g4) mp.reset(new Gemma4(M, qt, kvs == "f16")); else mp.reset(new OPT(M, qt, kvs == "f16"));
+    else if (g4) mp.reset(new Gemma4(M, qt, kvs == "f16"));
+    else if (qw) mp.reset(new Qwen3(M, qt, kvs == "f16"));
+    else mp.reset(new OPT(M, qt, kvs == "f16"));
     Model& m = *mp;
     SYNC();
     {   // self-test: some drivers (e.g. AMD iGPU on Windows past its memory budget) skip kernels without
@@ -1735,7 +2041,14 @@ int main(int argc, char** argv) {
             SYNC(); printf("profile: %-38s %7.3f ms/token\n", name, (now() - s) / N * 1000);
         };
         timeit("full token", [&] { m.step(100, T - 1); });
-        if (!g4) {
+        if (qw) {
+            Qwen3& q = static_cast<Qwen3&>(m);
+            timeit("output head", [&] { run_head_any(q.qt, q.E16, q.E8, q.E4, q.ES, q.a, q.logits, q.V, 0.0f); });
+            timeit("LittleBit qkv (all layers)", [&] { for (auto& L : q.layers) L.qkv(q.a, q.qkvb, 0); });
+            timeit("LittleBit gate+up (all layers)", [&] { for (auto& L : q.layers) L.gu(q.a, q.ffb, 5); });
+            timeit("LittleBit down (all layers)", [&] { for (auto& L : q.layers) L.down(q.ffb, q.x, 1); });
+            timeit("attention (all layers)", [&] { for (auto& L : q.layers) q.attention(L, T - 1); });
+        } else if (!g4) {
             OPT& o = static_cast<OPT&>(m);
             timeit("attention (all layers)", [&] { for (auto& L : o.layers) o.attention(L, T - 1); });
             timeit("LittleBit qkv (all layers)", [&] { for (auto& L : o.layers) L.qkv(o.a, o.qkvb, 0); });
@@ -1866,12 +2179,13 @@ int main(int argc, char** argv) {
     if (opt.count("--prompt") && !chat) {
         if (!tk.ok) die("model file has no tokenizer");
         const int ngen = atoi(get("--n", "64").c_str());
-        std::vector<int> ids{tk.bos};
-        if (g4 && !opt.count("--raw")) { auto t = g4_user_turn(opt["--prompt"]); ids.insert(ids.end(), t.begin(), t.end()); }
+        std::vector<int> ids; if (!qw) ids.push_back(tk.bos);         // Qwen uses no BOS token
+        const bool turn = chatmodel && !opt.count("--raw");
+        if (turn) { auto t = user_turn(opt["--prompt"]); ids.insert(ids.end(), t.begin(), t.end()); }
         else { auto pe = tk.encode(opt["--prompt"]); ids.insert(ids.end(), pe.begin(), pe.end()); }
+        if (ids.size() < 2 && qw) die("prompt too short");
         printf("\n--- prompt (%zu tokens%s), temperature %.2f, top-k %d, repetition penalty %.2f ---\n%s%s",
-               ids.size(), g4 && !opt.count("--raw") ? ", chat turn" : "", temp, topk, rep, opt["--prompt"].c_str(),
-               g4 && !opt.count("--raw") ? "\n" : "");
+               ids.size(), turn ? ", chat turn" : "", temp, topk, rep, opt["--prompt"].c_str(), turn ? "\n" : "");
         fflush(stdout);
         t0 = now();
         for (size_t p = 0; p + 1 < ids.size(); p++) m.step(ids[p], (int)p);
@@ -1892,11 +2206,11 @@ int main(int argc, char** argv) {
 
     // ---------------------------------------------------------------- chat, gemma4: the model's own chat template
     // <|turn>user\n...<turn|>\n<|turn>model\n ... <turn|>\n ; the KV cache keeps the conversation.
-    if (chat && g4) {
+    if (chat && chatmodel) {
         const int maxreply = atoi(get("--n", "256").c_str());
         std::vector<int> fed;
         auto feed = [&](const std::vector<int>& toks) { for (int t : toks) { m.step(t, (int)fed.size()); fed.push_back(t); } };
-        auto reset = [&] { fed.clear(); feed({tk.bos}); };
+        auto reset = [&] { fed.clear(); if (!qw) feed({tk.bos}); };
         const bool tty = _isatty(_fileno(stdin));
         reset(); SYNC();
         printf("\nPurana chat - %s on %s.\nCommands: /reset (new conversation), /exit.  Temperature %.2f, top-k %d, "
@@ -1913,7 +2227,7 @@ int main(int argc, char** argv) {
             if (u.empty()) continue;
             if (u == "/exit" || u == "/quit") break;
             if (u == "/reset") { reset(); printf("(new conversation)\n\n"); continue; }
-            std::vector<int> turn = g4_user_turn(u);
+            std::vector<int> turn = user_turn(u);
             if ((int)(fed.size() + turn.size()) + maxreply + 4 > MAXT) { reset(); printf("(context full - starting a fresh conversation)\n"); }
             t0 = now(); feed(turn); SYNC(); const double tp = now() - t0;
             printf("Purana: "); fflush(stdout);

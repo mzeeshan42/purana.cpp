@@ -48,6 +48,7 @@ Where the time goes on the RX 640:
 
 | Model | Bits per weight | Notes |
 |---|---|---|
+| Qwen3-0.6B ([community checkpoint](https://huggingface.co/DaddyDevam/littlebit-qwen3-0.6b), official LittleBit format) | 0.62 | 32 MB of LittleBit weights. RX 640 (q4 head): **67 / 47 / 36 tok/s** at context 128 / 1024 / 2048. Matches the PyTorch reference to 3e-5 (`tools/export_qwen3.py`, `tools/qwen3_lb_ref.py`) |
 | OPT-125m | ~1.0 | 10 MB of LittleBit weights; ~68 tok/s on the RX 640 in perplexity mode |
 | Pythia-14M | 0.7 / 1.0 / 2.0 | phase-0 experiments ([`experiments/phase0`](experiments/phase0)) |
 | TinyStories 2-bit (tiny) | 2.0 | runs on an **ESP32-C6** microcontroller at ~6 tok/s ([`experiments/esp32`](experiments/esp32)) |
